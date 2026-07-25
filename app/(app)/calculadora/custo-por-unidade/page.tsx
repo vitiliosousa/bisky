@@ -120,9 +120,9 @@ export default function CustoPorUnidadePage() {
                     <button
                       type="button"
                       onClick={() => remover(i)}
-                      className="flex size-9 items-center justify-center rounded-xl text-muted transition hover:bg-strawberry-soft hover:text-strawberry"
+                      className="flex size-7 items-center justify-center rounded-xl text-muted transition hover:bg-strawberry-soft hover:text-strawberry sm:size-9"
                     >
-                      <Trash2 className="size-4" strokeWidth={1.75} />
+                      <Trash2 className="size-3.5 sm:size-4" strokeWidth={1.75} />
                     </button>
                   </div>
                 );

@@ -5,15 +5,12 @@ import type { PerfilUtilizador } from "@/lib/profile";
 import { useStore } from "@/lib/store";
 import {
   Building2,
+  Calculator,
   LogOut,
   Mail,
   MapPin,
   Pencil,
   Phone,
-  ShoppingBag,
-  Users,
-  Cake,
-  Calculator,
 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
@@ -30,7 +27,7 @@ function initials(nome: string) {
 
 export default function PerfilPage() {
   const router = useRouter();
-  const { pedidos, clientes, produtos } = useStore();
+  const { pedidos, clientes, produtos } = useStore(); // mantido para os KPIs do topo
   const [perfil, setPerfil] = useState<PerfilUtilizador | null>(null);
 
   function sair() {
@@ -215,56 +212,18 @@ export default function PerfilPage() {
         </ul>
       </div>
 
-      <div className="grid gap-2.5 sm:grid-cols-3 sm:gap-3">
-        <Link
-          href="/pedidos"
-          className="card flex items-center gap-3 transition hover:bg-[#fafafa]"
-        >
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-strawberry-soft text-strawberry">
-            <ShoppingBag className="size-4.5" strokeWidth={1.75} />
-          </span>
-          <span>
-            <span className="block text-sm font-semibold text-ink">Pedidos</span>
-            <span className="block text-xs text-muted">Ver encomendas</span>
-          </span>
-        </Link>
-        <Link
-          href="/clientes"
-          className="card flex items-center gap-3 transition hover:bg-[#fafafa]"
-        >
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-blueberry-soft text-blueberry">
-            <Users className="size-4.5" strokeWidth={1.75} />
-          </span>
-          <span>
-            <span className="block text-sm font-semibold text-ink">Clientes</span>
-            <span className="block text-xs text-muted">Gerir contactos</span>
-          </span>
-        </Link>
-        <Link
-          href="/produtos"
-          className="card flex items-center gap-3 transition hover:bg-[#fafafa]"
-        >
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-caramel-soft text-caramel">
-            <Cake className="size-4.5" strokeWidth={1.75} />
-          </span>
-          <span>
-            <span className="block text-sm font-semibold text-ink">Produtos</span>
-            <span className="block text-xs text-muted">Receitas e preços</span>
-          </span>
-        </Link>
-        <Link
-          href="/calculadora"
-          className="card flex items-center gap-3 transition hover:bg-[#fafafa]"
-        >
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-mint-soft text-mint">
-            <Calculator className="size-4.5" strokeWidth={1.75} />
-          </span>
-          <span>
-            <span className="block text-sm font-semibold text-ink">Calculadora</span>
-            <span className="block text-xs text-muted">Ferramentas de cálculo</span>
-          </span>
-        </Link>
-      </div>
+      <Link
+        href="/calculadora"
+        className="card flex items-center gap-3 transition hover:bg-[#fafafa]"
+      >
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-mint-soft text-mint">
+          <Calculator className="size-4.5" strokeWidth={1.75} />
+        </span>
+        <span>
+          <span className="block text-sm font-semibold text-ink">Calculadora</span>
+          <span className="block text-xs text-muted">Ferramentas de cálculo</span>
+        </span>
+      </Link>
     </div>
   );
 }
