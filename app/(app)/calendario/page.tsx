@@ -203,7 +203,7 @@ export default function CalendarioPage() {
         </div>
 
         {/* ── Pedidos do dia ───────────────────────────────── */}
-        <div className="card">
+        <div className="card overflow-hidden">
           <div className="mb-4">
             <h2 className="text-base font-semibold text-ink">
               {dataCurta(diaSel)}
@@ -228,7 +228,7 @@ export default function CalendarioPage() {
                   <li key={p.id}>
                     <Link
                       href="/pedidos"
-                      className="group flex items-center gap-3 py-3.5 first:pt-0 last:pb-0"
+                      className="group flex w-full min-w-0 items-center gap-3 py-3.5 first:pt-0 last:pb-0"
                     >
                       <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-blueberry text-xs font-bold text-white">
                         {initials(c?.nome ?? "?")}
