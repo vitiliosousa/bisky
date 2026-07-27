@@ -31,6 +31,7 @@ export function Header({
   showLogo = false,
   user = "",
   papel = "",
+  perfilHref = "/perfil",
   onSair,
 }: {
   pageTitle: string;
@@ -40,6 +41,7 @@ export function Header({
   showLogo?: boolean;
   user?: string;
   papel?: string;
+  perfilHref?: string;
   onSair?: () => void;
 }) {
   const router = useRouter();
@@ -163,7 +165,7 @@ export function Header({
                   className="absolute right-0 top-[calc(100%+0.5rem)] z-50 min-w-48 overflow-hidden rounded-2xl border border-line bg-white py-1.5 shadow-(--shadow-modal)"
                 >
                   <Link
-                    href="/perfil"
+                    href={perfilHref}
                     role="menuitem"
                     className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-sm text-ink hover:bg-[#f4f5f7]"
                     onClick={() => setUserOpen(false)}

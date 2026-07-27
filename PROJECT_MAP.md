@@ -3,12 +3,12 @@
 > Fonte de verdade sobre onde as coisas estão nesta aplicação.
 > Consulte antes de criar; atualize depois de qualquer mudança estrutural.
 
-## Páginas & Rotas
+## Páginas & Rotas — App principal (empresa-scoped)
 
 | Página | Rota | Caminho do ficheiro | Descrição |
 |--------|------|----------------------|-----------|
 | Landing | / | app/page.tsx | Redireciona para /dashboard |
-| Login | /login | app/login/page.tsx | Formulário de login |
+| Login | /login | app/login/page.tsx | Formulário de login (sem registo público) |
 | Dashboard | /dashboard | app/(app)/dashboard/page.tsx | Visão geral do negócio |
 | Produtos | /produtos | app/(app)/produtos/page.tsx | Lista de produtos |
 | Produto detalhe | /produtos/[id] | app/(app)/produtos/[id]/page.tsx | Detalhe do produto |
@@ -47,22 +47,45 @@
 | Perfil | /perfil | app/(app)/perfil/page.tsx | Perfil do utilizador |
 | Perfil editar | /perfil/editar | app/(app)/perfil/editar/page.tsx | Editar perfil |
 | Notificações | /notificacoes | app/(app)/notificacoes/page.tsx | Notificações |
-| Calculadoras | /calculadoras | app/(app)/calculadoras/page.tsx | Hub com todas as calculadoras |
-| Calc. custo/unidade | /calculadoras/custo-por-unidade | app/(app)/calculadoras/custo-por-unidade/page.tsx | Custo por unidade produzida |
-| Calc. escalar | /calculadoras/escalar-receita | app/(app)/calculadoras/escalar-receita/page.tsx | Escalar ingredientes para outra quantidade |
-| Calc. preço venda | /calculadoras/preco-de-venda | app/(app)/calculadoras/preco-de-venda/page.tsx | Preço de venda com margem desejada |
-| Calc. equilíbrio | /calculadoras/ponto-de-equilibrio | app/(app)/calculadoras/ponto-de-equilibrio/page.tsx | Ponto de equilíbrio mensal |
+| Calculadora hub | /calculadora | app/(app)/calculadora/page.tsx | Hub com todas as calculadoras |
+| Calc. custo/unidade | /calculadora/custo-por-unidade | app/(app)/calculadora/custo-por-unidade/page.tsx | Custo por unidade produzida |
+| Calc. escalar | /calculadora/escalar-receita | app/(app)/calculadora/escalar-receita/page.tsx | Escalar ingredientes para outra quantidade |
+| Calc. preço venda | /calculadora/preco-de-venda | app/(app)/calculadora/preco-de-venda/page.tsx | Preço de venda com margem desejada |
+| Calc. equilíbrio | /calculadora/ponto-de-equilibrio | app/(app)/calculadora/ponto-de-equilibrio/page.tsx | Ponto de equilíbrio mensal |
 
-## Tabelas (Prisma)
+## Páginas & Rotas — Painel Admin (isAdmin guard)
+
+| Página | Rota | Caminho do ficheiro | Descrição |
+|--------|------|----------------------|-----------|
+| Admin Dashboard | /admin | app/admin/page.tsx | KPIs da plataforma, urgentes, actividade recente |
+| Admin Empresas | /admin/empresas | app/admin/empresas/page.tsx | Lista de empresas com filtro por estado |
+| Admin Empresa detalhe | /admin/empresas/[id] | app/admin/empresas/[id]/page.tsx | Detalhe: info, utilizadores, auditoria, acções |
+| Admin Empresa nova | /admin/empresas/novo | app/admin/empresas/novo/page.tsx | Criar empresa + admin user + activação |
+| Admin Empresa editar | /admin/empresas/[id]/editar | app/admin/empresas/[id]/editar/page.tsx | Editar dados e plano da empresa |
+| Admin Utilizadores | /admin/utilizadores | app/admin/utilizadores/page.tsx | Lista global de utilizadores com bloquear/desbloquear |
+| Admin Utilizador detalhe | /admin/utilizadores/[id] | app/admin/utilizadores/[id]/page.tsx | Detalhe do utilizador, link para empresa |
+| Admin Planos | /admin/planos | app/admin/planos/page.tsx | Gerir planos (preço, limites) |
+| Admin Activações | /admin/activacoes | app/admin/activacoes/page.tsx | Estado de acesso por empresa, renovar/suspender |
+| Admin Auditoria | /admin/auditoria | app/admin/auditoria/page.tsx | Log de eventos admin agrupado por data |
+| Admin Suporte | /admin/suporte | app/admin/suporte/page.tsx | Pesquisa rápida de empresa/utilizador para suporte |
+| Admin Configurações | /admin/configuracoes | app/admin/configuracoes/page.tsx | Nome do sistema, email suporte, dias aviso |
+| Admin Perfil | /admin/perfil | app/admin/perfil/page.tsx | Dados pessoais e palavra-passe do admin |
+
+## Tabelas (Prisma) — Backend
 
 | Tabela | Para que serve |
 |--------|----------------|
-| User | Utilizadores da aplicação (email + passwordHash) |
-| PerfilUtilizador | Dados de perfil do utilizador (nome, negócio, telefone, etc.) |
+| User | Todos os utilizadores (empresa-users + admin do sistema via `isAdmin`) |
+| Profile | Dados de perfil do utilizador (nome, telefone, endereço, bio) |
+| Empresa | Tenant raiz — cada confeitaria é uma empresa |
+| Plano | Planos de subscrição (Starter / Pro / Enterprise) |
+| Activacao | Histórico de subscrições activas por empresa |
+| AuditoriaAdmin | Log de acções administrativas (criar empresa, bloquear user, etc.) |
+| ConfiguracaoSistema | Configurações globais do sistema (singleton) |
 | Produto | Produtos/bolos com receita, preço e modo de preparo |
 | Ingrediente | Ingredientes com stock atual, mínimo e preço de compra |
 | Material | Materiais de embalagem e decoração |
-| Cliente | Clientes com nome, telefone e endereço |
+| Cliente | Clientes da confeitaria |
 | Pedido | Encomendas com itens, valor, estado e data de entrega |
 | MovimentoCaixa | Entradas e saídas de caixa |
 | ContaPagar | Contas a pagar a fornecedores |

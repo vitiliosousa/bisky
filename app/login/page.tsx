@@ -4,11 +4,10 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Eye, EyeOff, Lock, Loader2, Mail } from "lucide-react";
 import { ApiError } from "@/lib/api";
-import { login, register } from "@/lib/auth";
+import { login } from "@/lib/auth";
 
 export default function LoginPage() {
   const router = useRouter();
-  const [modo, setModo] = useState<"login" | "register">("login");
   const [erro, setErro] = useState("");
   const [loading, setLoading] = useState(false);
   const [mostrarSenha, setMostrarSenha] = useState(false);
@@ -20,15 +19,10 @@ export default function LoginPage() {
     const data = new FormData(e.currentTarget);
     const email = String(data.get("email") ?? "").trim();
     const pass = String(data.get("pass") ?? "");
-    const nome = String(data.get("nome") ?? "").trim();
 
     try {
-      if (modo === "login") {
-        await login(email, pass);
-      } else {
-        await register(email, pass, nome || undefined);
-      }
-      router.replace("/dashboard");
+      const user = await login(email, pass);
+      router.replace(user.isAdmin ? "/admin" : "/dashboard");
     } catch (err) {
       setErro(
         err instanceof ApiError
@@ -75,30 +69,14 @@ export default function LoginPage() {
 
           <div className="mb-7 text-center">
             <h1 className="text-2xl font-bold tracking-tight text-ink">
-              {modo === "login" ? "Bem-vinda de volta" : "Criar conta"}
+              Bem-vinda de volta
             </h1>
             <p className="mt-1.5 text-sm text-muted">
-              {modo === "login"
-                ? "Entre na sua conta para continuar."
-                : "Registe-se para começar a usar o Bisky."}
+              Entre na sua conta para continuar.
             </p>
           </div>
 
           <form onSubmit={onSubmit} className="space-y-3">
-            {modo === "register" && (
-              <label className="lbl">
-                Nome
-                <span className="mt-1.5 flex h-10 items-center gap-2.5 rounded-full border border-line bg-[#f8f8f9] px-4 transition-all focus-within:border-strawberry focus-within:bg-white focus-within:ring-2 focus-within:ring-strawberry/15">
-                  <input
-                    name="nome"
-                    placeholder="O seu nome"
-                    autoCapitalize="words"
-                    autoCorrect="off"
-                    className="min-w-0 flex-1 bg-transparent text-sm font-normal normal-case text-ink outline-none placeholder:text-muted/50"
-                  />
-                </span>
-              </label>
-            )}
 
             <label className="lbl">
               Email
@@ -128,9 +106,7 @@ export default function LoginPage() {
                   type={mostrarSenha ? "text" : "password"}
                   required
                   minLength={6}
-                  autoComplete={
-                    modo === "login" ? "current-password" : "new-password"
-                  }
+                  autoComplete="current-password"
                   autoCapitalize="none"
                   autoCorrect="off"
                   spellCheck={false}
@@ -169,49 +145,14 @@ export default function LoginPage() {
               {loading ? (
                 <>
                   <Loader2 className="size-4 animate-spin" strokeWidth={2} />
-                  {modo === "login" ? "A entrar…" : "A criar conta…"}
+                  A entrar…
                 </>
-              ) : modo === "login" ? (
-                "Entrar"
               ) : (
-                "Criar conta"
+                "Entrar"
               )}
             </button>
           </form>
 
-          <p className="mt-6 text-center text-xs text-muted">
-            {modo === "login" ? (
-              <>
-                Não tem conta?{" "}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setModo("register");
-                    setErro("");
-                    setMostrarSenha(false);
-                  }}
-                  className="font-semibold text-strawberry hover:underline"
-                >
-                  Criar conta
-                </button>
-              </>
-            ) : (
-              <>
-                Já tem conta?{" "}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setModo("login");
-                    setErro("");
-                    setMostrarSenha(false);
-                  }}
-                  className="font-semibold text-strawberry hover:underline"
-                >
-                  Entrar
-                </button>
-              </>
-            )}
-          </p>
         </div>
       </div>
     </div>

@@ -6,14 +6,17 @@ const TOKEN_KEY = "bisky_token";
 export type AuthUser = {
   id: string;
   email: string;
+  empresaId: string | null;
+  perfil: "administrador" | "gerente" | "funcionario" | "caixa" | null;
+  isAdmin: boolean;
+  bloqueado: boolean;
+  empresa: { id: string; nome: string; estado: string; plano?: string } | null;
   profile: {
     id: string;
     userId: string;
     nome: string;
     telefone: string;
     endereco: string;
-    negocio: string;
-    papel: string;
     bio: string;
   } | null;
 };
@@ -52,19 +55,6 @@ export async function login(email: string, password: string) {
   return res.user;
 }
 
-export async function register(
-  email: string,
-  password: string,
-  nome?: string,
-) {
-  const res = await api<LoginResponse>("/auth/register", {
-    method: "POST",
-    body: JSON.stringify({ email, password, nome }),
-  });
-  setToken(res.token);
-  return res.user;
-}
-
 export async function fetchMe() {
   return api<AuthUser>("/auth/me");
 }
@@ -76,8 +66,8 @@ export function profileFromUser(user: AuthUser): PerfilUtilizador {
     email: user.email,
     telefone: p?.telefone ?? "",
     endereco: p?.endereco ?? "",
-    negocio: p?.negocio ?? "",
-    papel: p?.papel ?? "Confeiteira",
+    negocio: user.empresa?.nome ?? "",
+    papel: user.perfil ?? "administrador",
     bio: p?.bio ?? "",
   };
 }

@@ -186,8 +186,12 @@ export function AppShell({ children }: { children: ReactNode }) {
     async function checkAuth() {
       try {
         const me = await fetchMe();
+        if (me.isAdmin) {
+          router.replace("/admin");
+          return;
+        }
         setUser(me.profile?.nome ?? me.email);
-        setPapel(me.profile?.papel ?? "Confeiteira");
+        setPapel(me.perfil ?? "administrador");
         setReady(true);
       } catch {
         clearAuth();
@@ -199,7 +203,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       fetchMe()
         .then((me) => {
           setUser(me.profile?.nome ?? me.email);
-          setPapel(me.profile?.papel ?? "Confeiteira");
+          setPapel(me.perfil ?? "administrador");
         })
         .catch(() => undefined);
     }
