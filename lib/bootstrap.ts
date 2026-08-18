@@ -7,6 +7,7 @@ import type {
   MovimentoCaixa,
   Pedido,
   Perda,
+  PlanoFeatures,
   Produto,
 } from "./types";
 import type { PerfilUtilizador } from "./profile";
@@ -28,8 +29,11 @@ export type BootstrapData = {
     negocio: string;
     papel: string;
     bio: string;
+    valorHora: number;
+    taxaCustoIndireto: number;
   } | null;
   gastoExtra: Record<string, { pedidos: number; gasto: number }>;
+  plano: PlanoFeatures | null;
 };
 
 export function mapBootstrap(data: BootstrapData) {
@@ -50,6 +54,7 @@ export function mapBootstrap(data: BootstrapData) {
     })),
     materiais: data.materiais,
     gastoExtra: data.gastoExtra ?? {},
+    plano: data.plano,
   };
 }
 
@@ -96,5 +101,7 @@ export function profileFromBootstrap(
     negocio: profile?.negocio ?? "",
     papel: profile?.papel ?? "Confeiteira",
     bio: profile?.bio ?? "",
+    valorHora: profile?.valorHora ?? 0,
+    taxaCustoIndireto: profile?.taxaCustoIndireto ?? 0,
   };
 }

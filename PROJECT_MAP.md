@@ -38,12 +38,12 @@
 | Caixa detalhe | /caixa/[id] | app/(app)/caixa/[id]/page.tsx | Detalhe do movimento |
 | Caixa editar | /caixa/[id]/editar | app/(app)/caixa/[id]/editar/page.tsx | Editar movimento |
 | Caixa novo | /caixa/novo | app/(app)/caixa/novo/page.tsx | Registar movimento |
+| Contas a receber | /contas-receber | app/(app)/contas-receber/page.tsx | Pedidos com saldo em aberto (agregado de Pedido.valor/pago) |
 | Contas a pagar | /contas-pagar | app/(app)/contas-pagar/page.tsx | Lista de contas |
 | Conta detalhe | /contas-pagar/[id] | app/(app)/contas-pagar/[id]/page.tsx | Detalhe da conta |
 | Conta editar | /contas-pagar/[id]/editar | app/(app)/contas-pagar/[id]/editar/page.tsx | Editar conta |
 | Conta nova | /contas-pagar/novo | app/(app)/contas-pagar/novo/page.tsx | Criar conta |
 | Relatórios | /relatorios | app/(app)/relatorios/page.tsx | Relatórios e análises |
-| Negócio | /negocio | app/(app)/negocio/page.tsx | Configurações do negócio |
 | Perfil | /perfil | app/(app)/perfil/page.tsx | Perfil do utilizador |
 | Perfil editar | /perfil/editar | app/(app)/perfil/editar/page.tsx | Editar perfil |
 | Notificações | /notificacoes | app/(app)/notificacoes/page.tsx | Notificações |
@@ -52,6 +52,7 @@
 | Calc. escalar | /calculadora/escalar-receita | app/(app)/calculadora/escalar-receita/page.tsx | Escalar ingredientes para outra quantidade |
 | Calc. preço venda | /calculadora/preco-de-venda | app/(app)/calculadora/preco-de-venda/page.tsx | Preço de venda com margem desejada |
 | Calc. equilíbrio | /calculadora/ponto-de-equilibrio | app/(app)/calculadora/ponto-de-equilibrio/page.tsx | Ponto de equilíbrio mensal |
+| Equipa | /equipa | app/(app)/equipa/page.tsx | Lista de utilizadores da empresa; administrador/gerente podem convidar, mudar função, bloquear e remover |
 
 ## Páginas & Rotas — Painel Admin (isAdmin guard)
 

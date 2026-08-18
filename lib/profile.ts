@@ -8,6 +8,10 @@ export interface PerfilUtilizador {
   negocio: string;
   papel: string;
   bio: string;
+  /** MZN por hora de trabalho — usado no custo de mão de obra dos produtos. */
+  valorHora: number;
+  /** % sobre o custo directo para cobrir luz, água, gás, etc. */
+  taxaCustoIndireto: number;
 }
 
 export const PERFIL_PADRAO: PerfilUtilizador = {
@@ -18,6 +22,8 @@ export const PERFIL_PADRAO: PerfilUtilizador = {
   negocio: "",
   papel: "Confeiteira",
   bio: "",
+  valorHora: 0,
+  taxaCustoIndireto: 0,
 };
 
 type ApiProfile = {
@@ -27,6 +33,8 @@ type ApiProfile = {
   negocio: string;
   papel: string;
   bio: string;
+  valorHora: number;
+  taxaCustoIndireto: number;
 };
 
 export async function fetchPerfil(email?: string): Promise<PerfilUtilizador> {
@@ -39,6 +47,8 @@ export async function fetchPerfil(email?: string): Promise<PerfilUtilizador> {
     negocio: profile.negocio,
     papel: profile.papel,
     bio: profile.bio,
+    valorHora: profile.valorHora ?? 0,
+    taxaCustoIndireto: profile.taxaCustoIndireto ?? 0,
   };
 }
 
@@ -52,6 +62,8 @@ export async function savePerfil(perfil: PerfilUtilizador) {
       negocio: perfil.negocio.trim(),
       papel: perfil.papel.trim(),
       bio: perfil.bio.trim(),
+      valorHora: perfil.valorHora,
+      taxaCustoIndireto: perfil.taxaCustoIndireto,
     }),
   });
   window.dispatchEvent(new CustomEvent("bisky:profile-updated"));

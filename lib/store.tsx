@@ -22,6 +22,7 @@ import type {
   MovimentoCaixa,
   Pedido,
   Perda,
+  PlanoFeatures,
   Produto,
 } from "./types";
 
@@ -39,6 +40,12 @@ type Store = {
   perdas: Perda[];
   materiais: Material[];
   gastoExtra: Record<string, { pedidos: number; gasto: number }>;
+  /** MZN por hora de trabalho, configurado no perfil — usado no custo de mão de obra. */
+  valorHora: number;
+  /** % de custos indirectos (luz, água, gás…) configurada no perfil. */
+  taxaCustoIndireto: number;
+  /** Plano da empresa e funcionalidades disponíveis (já considera acesso total durante o trial). */
+  plano: PlanoFeatures | null;
   upsertCliente: (c: Omit<Cliente, "id"> & { id?: string }) => Promise<Cliente>;
   removeCliente: (id: string) => Promise<void>;
   upsertProduto: (p: Omit<Produto, "id"> & { id?: string }) => Promise<void>;
@@ -80,6 +87,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [perdas, setPerdas] = useState<Perda[]>([]);
   const [materiais, setMateriais] = useState<Material[]>([]);
   const [gastoExtra] = useState(emptyGasto);
+  const [valorHora, setValorHora] = useState(0);
+  const [taxaCustoIndireto, setTaxaCustoIndireto] = useState(0);
+  const [plano, setPlano] = useState<PlanoFeatures | null>(null);
 
   const applyBootstrap = useCallback((data: BootstrapData) => {
     const mapped = mapBootstrap(data);
@@ -92,6 +102,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setEventos(mapped.eventos);
     setPerdas(mapped.perdas);
     setMateriais(mapped.materiais);
+    setValorHora(data.profile?.valorHora ?? 0);
+    setTaxaCustoIndireto(data.profile?.taxaCustoIndireto ?? 0);
+    setPlano(data.plano ?? null);
   }, []);
 
   const reload = useCallback(async () => {
@@ -112,6 +125,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     reload();
+  }, [reload]);
+
+  useEffect(() => {
+    window.addEventListener("bisky:profile-updated", reload);
+    return () => window.removeEventListener("bisky:profile-updated", reload);
   }, [reload]);
 
   const upsertCliente = useCallback(
@@ -148,6 +166,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         receita: p.receita,
         modoPreparo: p.modoPreparo ?? [],
         materiaisNecessarios: p.materiaisNecessarios ?? [],
+        tempoPreparoHoras: p.tempoPreparoHoras ?? 0,
       };
       if (p.id) {
         const updated = await api<Produto>(`/api/produtos/${p.id}`, {
@@ -416,6 +435,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       perdas,
       materiais,
       gastoExtra,
+      valorHora,
+      taxaCustoIndireto,
+      plano,
       upsertCliente,
       removeCliente,
       upsertProduto,
@@ -451,6 +473,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       perdas,
       materiais,
       gastoExtra,
+      valorHora,
+      taxaCustoIndireto,
+      plano,
       upsertCliente,
       removeCliente,
       upsertProduto,

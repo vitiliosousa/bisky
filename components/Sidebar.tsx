@@ -5,18 +5,22 @@ import type { LucideIcon } from "lucide-react";
 import {
   LayoutDashboard,
   Users,
+  UsersRound,
   Cake,
   Package,
   ShoppingBag,
   CalendarDays,
   Wallet,
   ArrowDownLeft,
+  ArrowUpRight,
   BarChart3,
   Box,
   Trash2,
   Calculator,
 } from "lucide-react";
 import { BiskyLogo } from "./BiskyLogo";
+import { ProBadge } from "./ProGate";
+import { useStore } from "@/lib/store";
 
 export type NavItem = {
   href: string;
@@ -37,10 +41,12 @@ export const NAV_MAIN: NavItem[] = [
 ];
 
 export const NAV_FIN: NavItem[] = [
-  { href: "/caixa",          label: "Fluxo de caixa", subtitle: "Entradas e saídas do mês",    icon: Wallet        },
-  { href: "/contas-pagar",   label: "Contas a pagar", subtitle: "Fornecedores e despesas",     icon: ArrowDownLeft },
-  { href: "/relatorios",     label: "Relatórios",     subtitle: "Desempenho e análises",       icon: BarChart3     },
+  { href: "/caixa",          label: "Fluxo de caixa",   subtitle: "Entradas e saídas do mês",    icon: Wallet        },
+  { href: "/contas-receber", label: "Contas a receber", subtitle: "O que os clientes devem",     icon: ArrowUpRight  },
+  { href: "/contas-pagar",   label: "Contas a pagar",   subtitle: "Fornecedores e despesas",     icon: ArrowDownLeft },
+  { href: "/relatorios",     label: "Relatórios",       subtitle: "Desempenho e análises",       icon: BarChart3     },
   { href: "/calculadora",   label: "Calculadora",   subtitle: "Ferramentas de cálculo",      icon: Calculator    },
+  { href: "/equipa",        label: "Equipa",        subtitle: "Quem tem acesso ao Bisky",    icon: UsersRound    },
 ];
 
 export const NAV_ALL = [...NAV_MAIN, ...NAV_FIN];
@@ -48,9 +54,11 @@ export const NAV_ALL = [...NAV_MAIN, ...NAV_FIN];
 function NavLink({
   item,
   active,
+  bloqueado,
 }: {
   item: NavItem;
   active: boolean;
+  bloqueado?: boolean;
 }) {
   const Icon = item.icon;
   return (
@@ -66,12 +74,22 @@ function NavLink({
         className={`size-4.5 shrink-0 ${active ? "text-white" : "text-muted group-hover:text-ink"}`}
         strokeWidth={1.75}
       />
-      {item.label}
+      <span className="flex-1">{item.label}</span>
+      {bloqueado && <ProBadge />}
     </Link>
   );
 }
 
+function rotaBloqueada(href: string, plano: ReturnType<typeof useStore>["plano"]) {
+  if (!plano) return false;
+  if (href === "/relatorios") return !plano.temRelatoriosAvancados;
+  if (href === "/equipa") return !plano.temEquipa;
+  return false;
+}
+
 export function Sidebar({ pathname }: { pathname: string }) {
+  const { plano } = useStore();
+
   return (
     <aside className="sticky top-0 hidden h-dvh w-(--sidebar-w) shrink-0 flex-col bg-[#f8f8f9] lg:flex">
       <div className="flex h-full flex-col">
@@ -93,6 +111,7 @@ export function Sidebar({ pathname }: { pathname: string }) {
                 key={item.href}
                 item={item}
                 active={pathname === item.href || pathname.startsWith(item.href + "/")}
+                bloqueado={rotaBloqueada(item.href, plano)}
               />
             ))}
           </div>

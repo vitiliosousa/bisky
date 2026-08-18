@@ -51,11 +51,35 @@ export function custoItemMaterial(
   return item.quantidade * mat.precoUnitario;
 }
 
-export function custoProduto(
+/** Mão de obra = valor da hora (conta) × tempo de preparo (produto). */
+export function custoMaoDeObra(tempoPreparoHoras: number, valorHora: number): number {
+  return tempoPreparoHoras * valorHora;
+}
+
+/** Custos indiretos = % (conta) sobre o custo directo (ingredientes + insumos + mão de obra). */
+export function custoIndireto(custoDireto: number, taxaCustoIndireto: number): number {
+  return custoDireto * (taxaCustoIndireto / 100);
+}
+
+export type CustoProdutoDetalhado = {
+  ingredientes: number;
+  insumos: number;
+  maoDeObra: number;
+  indireto: number;
+  total: number;
+};
+
+export type OpcoesCusteio = {
+  valorHora?: number;
+  taxaCustoIndireto?: number;
+};
+
+export function custoProdutoDetalhado(
   produto: Produto,
   ingredientes: Ingrediente[],
   materiais: Material[] = [],
-): number {
+  { valorHora = 0, taxaCustoIndireto = 0 }: OpcoesCusteio = {},
+): CustoProdutoDetalhado {
   const custoIng = produto.receita.reduce(
     (sum, item) => sum + custoItemReceita(item, ingredientes),
     0,
@@ -64,7 +88,25 @@ export function custoProduto(
     (sum, item) => sum + custoItemMaterial(item, materiais),
     0,
   );
-  return custoIng + custoMat;
+  const maoDeObra = custoMaoDeObra(produto.tempoPreparoHoras ?? 0, valorHora);
+  const custoDireto = custoIng + custoMat + maoDeObra;
+  const indireto = custoIndireto(custoDireto, taxaCustoIndireto);
+  return {
+    ingredientes: custoIng,
+    insumos: custoMat,
+    maoDeObra,
+    indireto,
+    total: custoDireto + indireto,
+  };
+}
+
+export function custoProduto(
+  produto: Produto,
+  ingredientes: Ingrediente[],
+  materiais: Material[] = [],
+  opcoes: OpcoesCusteio = {},
+): number {
+  return custoProdutoDetalhado(produto, ingredientes, materiais, opcoes).total;
 }
 
 export function precoSugerido(custo: number, margem = 0.6): number {

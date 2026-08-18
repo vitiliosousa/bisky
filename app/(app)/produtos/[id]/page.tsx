@@ -5,7 +5,7 @@ import { useConfirmDelete, toast } from "@/components/ui";
 import {
   custoItemMaterial,
   custoItemReceita,
-  custoProduto,
+  custoProdutoDetalhado,
   formatQty,
   margemLucro,
   precoSugerido,
@@ -18,7 +18,7 @@ import { useParams, useRouter } from "next/navigation";
 export default function ProdutoDetalhePage() {
   const params = useParams<{ id: string }>();
   const router = useRouter();
-  const { produtos, ingredientes, materiais, removeProduto } = useStore();
+  const { produtos, ingredientes, materiais, valorHora, taxaCustoIndireto, removeProduto } = useStore();
   const { confirm, dialog } = useConfirmDelete();
 
   const produto = produtos.find((p) => p.id === params.id);
@@ -35,7 +35,11 @@ export default function ProdutoDetalhePage() {
     );
   }
 
-  const custo = custoProduto(produto, ingredientes, materiais);
+  const detalhe = custoProdutoDetalhado(produto, ingredientes, materiais, {
+    valorHora,
+    taxaCustoIndireto,
+  });
+  const custo = detalhe.total;
   const margem = margemLucro(produto.preco, custo);
   const sugerido = precoSugerido(custo);
   const lucro = produto.preco - custo;
@@ -116,6 +120,33 @@ export default function ProdutoDetalhePage() {
           {mzn(sugerido)}
         </p>
       </div>
+
+      {(detalhe.maoDeObra > 0 || detalhe.indireto > 0) && (
+        <div className="card">
+          <div className="mb-3">
+            <h2 className="text-base font-semibold text-ink">Composição do custo</h2>
+            <p className="text-xs text-muted">Ingredientes, mão de obra e custos indirectos</p>
+          </div>
+          <ul className="space-y-1.5 text-sm">
+            <li className="flex items-center justify-between text-ink-soft">
+              <span>Ingredientes + insumos</span>
+              <span>{mzn(Math.round(detalhe.ingredientes + detalhe.insumos))}</span>
+            </li>
+            <li className="flex items-center justify-between text-ink-soft">
+              <span>Mão de obra{produto.tempoPreparoHoras ? ` (${produto.tempoPreparoHoras}h)` : ""}</span>
+              <span>{mzn(Math.round(detalhe.maoDeObra))}</span>
+            </li>
+            <li className="flex items-center justify-between text-ink-soft">
+              <span>Custos indiretos</span>
+              <span>{mzn(Math.round(detalhe.indireto))}</span>
+            </li>
+            <li className="flex items-center justify-between border-t border-line pt-1.5 font-semibold text-ink">
+              <span>Custo total</span>
+              <span>{mzn(Math.round(custo))}</span>
+            </li>
+          </ul>
+        </div>
+      )}
 
       <div className="grid items-start gap-4 lg:grid-cols-2">
         <div className="card">

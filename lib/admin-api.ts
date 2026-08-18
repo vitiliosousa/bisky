@@ -27,6 +27,10 @@ export type AdminPlano = {
   maxPedidos: number | null;
   preco: number;
   ativo: boolean;
+  temContasFinanceiras: boolean;
+  temRelatoriosAvancados: boolean;
+  temExportacao: boolean;
+  temEquipa: boolean;
   empresasActivas?: number;
 };
 

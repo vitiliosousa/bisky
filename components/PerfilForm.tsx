@@ -4,6 +4,9 @@ import { FormActions, toast, type FormSubmit } from "@/components/ui";
 import { savePerfil, type PerfilUtilizador } from "@/lib/profile";
 import { useState } from "react";
 
+const SUGESTOES_VALOR_HORA = [50, 80, 120];
+const SUGESTOES_TAXA_INDIRETA = [10, 12, 15];
+
 export function PerfilForm({
   initial,
   onDone,
@@ -131,6 +134,72 @@ export function PerfilForm({
             onChange={(e) => setEdit({ ...edit, negocio: e.target.value })}
           />
         </label>
+      </div>
+
+      <div className="card space-y-4">
+        <div>
+          <h2 className="text-base font-semibold text-ink">Custeio</h2>
+          <p className="text-xs text-muted">
+            Usado para calcular o custo de mão de obra e os custos indiretos (luz, água, gás…) dos seus produtos
+          </p>
+        </div>
+        <div className="form-grid sm:grid-cols-2 sm:gap-x-3">
+          <label className="lbl">
+            Valor da sua hora (MZN)
+            <input
+              type="number"
+              min={0}
+              className="field"
+              placeholder="Ex.: 80"
+              value={edit.valorHora || ""}
+              onChange={(e) => setEdit({ ...edit, valorHora: Number(e.target.value) })}
+            />
+            <div className="mt-2 flex flex-wrap gap-2">
+              {SUGESTOES_VALOR_HORA.map((v) => (
+                <button
+                  key={v}
+                  type="button"
+                  onClick={() => setEdit({ ...edit, valorHora: v })}
+                  className={`rounded-full px-3 py-1 text-xs font-medium transition ${
+                    edit.valorHora === v
+                      ? "bg-strawberry text-white"
+                      : "bg-[#f4f5f7] text-muted hover:bg-strawberry-soft hover:text-strawberry"
+                  }`}
+                >
+                  {v} MT/h
+                </button>
+              ))}
+            </div>
+          </label>
+          <label className="lbl">
+            Custos indiretos (%)
+            <input
+              type="number"
+              min={0}
+              max={100}
+              className="field"
+              placeholder="Ex.: 12"
+              value={edit.taxaCustoIndireto || ""}
+              onChange={(e) => setEdit({ ...edit, taxaCustoIndireto: Number(e.target.value) })}
+            />
+            <div className="mt-2 flex flex-wrap gap-2">
+              {SUGESTOES_TAXA_INDIRETA.map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  onClick={() => setEdit({ ...edit, taxaCustoIndireto: t })}
+                  className={`rounded-full px-3 py-1 text-xs font-medium transition ${
+                    edit.taxaCustoIndireto === t
+                      ? "bg-strawberry text-white"
+                      : "bg-[#f4f5f7] text-muted hover:bg-strawberry-soft hover:text-strawberry"
+                  }`}
+                >
+                  {t}%
+                </button>
+              ))}
+            </div>
+          </label>
+        </div>
       </div>
 
       <FormActions onCancel={onCancel} submitLabel="Guardar alterações" loading={loading} />

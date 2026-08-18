@@ -15,6 +15,7 @@ import {
   AlertTriangle,
   ArrowDownLeft,
   ArrowRight,
+  ArrowUpRight,
   BarChart3,
   Box,
   Cake,
@@ -229,7 +230,7 @@ export default function DashboardPage() {
         </div>
 
         <Link
-          href="/pedidos?falta=1"
+          href="/contas-receber"
           className="card flex flex-col justify-between !p-3.5 transition hover:ring-2 hover:ring-mint/40 sm:!p-5"
         >
           <div className="flex items-center justify-between gap-2">
@@ -285,9 +286,10 @@ export default function DashboardPage() {
           { href: "/ingredientes", icon: Package,       label: "Ingredientes",   color: "bg-blueberry-soft text-blueberry" },
           { href: "/materiais",    icon: Box,           label: "Materiais",      color: "bg-blueberry-soft text-blueberry" },
           { href: "/perdas",       icon: Trash2,        label: "Perdas",         color: "bg-strawberry-soft text-strawberry" },
-          { href: "/caixa",        icon: Wallet,        label: "Caixa",          color: "bg-mint-soft text-mint" },
-          { href: "/contas-pagar", icon: ArrowDownLeft, label: "Contas",         color: "bg-caramel-soft text-caramel" },
-          { href: "/relatorios",   icon: BarChart3,     label: "Relatórios",     color: "bg-blueberry-soft text-blueberry" },
+          { href: "/caixa",          icon: Wallet,        label: "Caixa",          color: "bg-mint-soft text-mint" },
+          { href: "/contas-receber", icon: ArrowUpRight,  label: "A receber",      color: "bg-mint-soft text-mint" },
+          { href: "/contas-pagar",   icon: ArrowDownLeft, label: "Contas",         color: "bg-caramel-soft text-caramel" },
+          { href: "/relatorios",     icon: BarChart3,     label: "Relatórios",     color: "bg-blueberry-soft text-blueberry" },
         ].map((item) => {
           const Icon = item.icon;
           return (

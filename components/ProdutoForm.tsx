@@ -1,7 +1,7 @@
 "use client";
 
 import { FormActions, toast, type FormSubmit } from "@/components/ui";
-import { custoItemMaterial, custoItemReceita, custoProduto, margemLucro, precoSugerido } from "@/lib/cost";
+import { custoItemMaterial, custoItemReceita, custoProdutoDetalhado, margemLucro, precoSugerido } from "@/lib/cost";
 import { mzn } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import type { ItemMaterial, ItemReceita, Produto, Unidade } from "@/lib/types";
@@ -14,7 +14,15 @@ const CATEGORIAS_BASE = ["Bolos", "Doces", "Salgados", "Sobremesas"];
 export type ProdutoDraft = Omit<Produto, "id"> & { id?: string };
 
 export function novoProdutoDraft(): ProdutoDraft {
-  return { nome: "", categoria: "Bolos", preco: 0, receita: [], modoPreparo: [], materiaisNecessarios: [] };
+  return {
+    nome: "",
+    categoria: "Bolos",
+    preco: 0,
+    receita: [],
+    modoPreparo: [],
+    materiaisNecessarios: [],
+    tempoPreparoHoras: 0,
+  };
 }
 
 export function ProdutoForm({
@@ -26,7 +34,7 @@ export function ProdutoForm({
   onDone: () => void;
   onCancel: () => void;
 }) {
-  const { produtos, ingredientes, materiais, upsertProduto } = useStore();
+  const { produtos, ingredientes, materiais, valorHora, taxaCustoIndireto, upsertProduto } = useStore();
   const [edit, setEdit] = useState<ProdutoDraft>(initial);
   const [buscaIng, setBuscaIng] = useState("");
   const [dropOpen, setDropOpen] = useState(false);
@@ -42,17 +50,28 @@ export function ProdutoForm({
   }, [produtos, edit.categoria]);
 
   const stats = useMemo(() => {
-    const custo = custoProduto(
+    const detalhe = custoProdutoDetalhado(
       { ...edit, id: edit.id ?? "", preco: Number(edit.preco) || 0 } as Produto,
       ingredientes,
       materiais,
+      { valorHora, taxaCustoIndireto },
     );
+    const custo = detalhe.total;
     const preco = Number(edit.preco) || 0;
     const lucro = preco - custo;
     const margem = margemLucro(preco, custo);
     const sugerido = precoSugerido(custo);
-    return { custo, lucro, margem, sugerido };
-  }, [edit.receita, edit.materiaisNecessarios, edit.preco, ingredientes, materiais]);
+    return { ...detalhe, custo, lucro, margem, sugerido };
+  }, [
+    edit.receita,
+    edit.materiaisNecessarios,
+    edit.tempoPreparoHoras,
+    edit.preco,
+    ingredientes,
+    materiais,
+    valorHora,
+    taxaCustoIndireto,
+  ]);
 
   const disponiveis = useMemo(
     () =>
@@ -178,6 +197,18 @@ export function ProdutoForm({
               className="field"
               value={edit.preco || ""}
               onChange={(e) => setEdit({ ...edit, preco: Number(e.target.value) })}
+            />
+          </label>
+          <label className="lbl">
+            Tempo de preparo (h)
+            <input
+              type="number"
+              min={0}
+              step="any"
+              placeholder="Ex.: 2"
+              className="field"
+              value={edit.tempoPreparoHoras || ""}
+              onChange={(e) => setEdit({ ...edit, tempoPreparoHoras: Number(e.target.value) })}
             />
           </label>
         </div>
@@ -448,6 +479,28 @@ export function ProdutoForm({
             <h2 className="text-base font-semibold text-ink">Análise financeira</h2>
             <p className="text-xs text-muted">Actualiza em tempo real conforme preenche</p>
           </div>
+
+          {(stats.maoDeObra > 0 || stats.indireto > 0) && (
+            <ul className="mb-4 space-y-1.5 border-b border-line pb-4 text-sm">
+              <li className="flex items-center justify-between text-ink-soft">
+                <span>Ingredientes + insumos</span>
+                <span>{mzn(Math.round(stats.ingredientes + stats.insumos))}</span>
+              </li>
+              <li className="flex items-center justify-between text-ink-soft">
+                <span>Mão de obra{edit.tempoPreparoHoras ? ` (${edit.tempoPreparoHoras}h)` : ""}</span>
+                <span>{mzn(Math.round(stats.maoDeObra))}</span>
+              </li>
+              <li className="flex items-center justify-between text-ink-soft">
+                <span>Custos indiretos</span>
+                <span>{mzn(Math.round(stats.indireto))}</span>
+              </li>
+              <li className="flex items-center justify-between pt-1 font-semibold text-ink">
+                <span>Custo total</span>
+                <span>{mzn(Math.round(stats.custo))}</span>
+              </li>
+            </ul>
+          )}
+
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3">
             <div className="rounded-2xl bg-[#f4f5f7] p-3">
               <p className="text-[0.7rem] font-medium text-muted">Custo de produção</p>

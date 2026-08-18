@@ -3,8 +3,15 @@
 import { adminPlanos, type AdminPlano } from "@/lib/admin-api";
 import { ApiError } from "@/lib/api";
 import { mzn } from "@/lib/format";
-import { Infinity as InfinityIcon, Loader2, Users } from "lucide-react";
+import { Check, Infinity as InfinityIcon, Loader2, Users, X } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
+
+const FUNCIONALIDADES: { key: "temContasFinanceiras" | "temRelatoriosAvancados" | "temExportacao" | "temEquipa"; label: string }[] = [
+  { key: "temContasFinanceiras", label: "Contas a pagar/receber" },
+  { key: "temRelatoriosAvancados", label: "Relatórios" },
+  { key: "temExportacao", label: "Exportação PDF/Excel" },
+  { key: "temEquipa", label: "Equipa (multiutilizador)" },
+];
 
 function PlanoCard({ plano, onSaved }: { plano: AdminPlano; onSaved: () => void }) {
   const [editando, setEditando] = useState(false);
@@ -24,6 +31,10 @@ function PlanoCard({ plano, onSaved }: { plano: AdminPlano; onSaved: () => void 
         descricao: fd.get("descricao") as string,
         maxUtilizadores: maxUtil ? Number(maxUtil) : null,
         maxPedidos: maxPed ? Number(maxPed) : null,
+        temContasFinanceiras: fd.get("temContasFinanceiras") === "on",
+        temRelatoriosAvancados: fd.get("temRelatoriosAvancados") === "on",
+        temExportacao: fd.get("temExportacao") === "on",
+        temEquipa: fd.get("temEquipa") === "on",
       });
       onSaved();
       setEditando(false);
@@ -78,6 +89,22 @@ function PlanoCard({ plano, onSaved }: { plano: AdminPlano; onSaved: () => void 
               className="field"
             />
           </div>
+          <div>
+            <label className="mb-1.5 block text-xs font-medium text-muted">Funcionalidades</label>
+            <div className="space-y-1.5">
+              {FUNCIONALIDADES.map((f) => (
+                <label key={f.key} className="flex items-center gap-2 text-xs text-ink-soft">
+                  <input
+                    name={f.key}
+                    type="checkbox"
+                    defaultChecked={plano[f.key]}
+                    className="size-4 rounded border-line accent-strawberry"
+                  />
+                  {f.label}
+                </label>
+              ))}
+            </div>
+          </div>
           {erro && <p className="text-xs text-strawberry">{erro}</p>}
           <div className="flex gap-2">
             <button
@@ -123,6 +150,19 @@ function PlanoCard({ plano, onSaved }: { plano: AdminPlano; onSaved: () => void 
               <span className="font-semibold text-strawberry">{plano.empresasActivas ?? 0}</span>
             </div>
           </div>
+
+          <ul className="space-y-1.5 border-t border-line pt-3 text-xs">
+            {FUNCIONALIDADES.map((f) => (
+              <li key={f.key} className="flex items-center gap-1.5">
+                {plano[f.key] ? (
+                  <Check className="size-3.5 shrink-0 text-mint" strokeWidth={2.25} />
+                ) : (
+                  <X className="size-3.5 shrink-0 text-muted" strokeWidth={2.25} />
+                )}
+                <span className={plano[f.key] ? "text-ink-soft" : "text-muted"}>{f.label}</span>
+              </li>
+            ))}
+          </ul>
 
           <button
             type="button"

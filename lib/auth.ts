@@ -1,5 +1,6 @@
 import { api } from "./api";
 import type { PerfilUtilizador } from "./profile";
+import type { PlanoFeatures } from "./types";
 
 const TOKEN_KEY = "bisky_token";
 
@@ -10,7 +11,7 @@ export type AuthUser = {
   perfil: "administrador" | "gerente" | "funcionario" | "caixa" | null;
   isAdmin: boolean;
   bloqueado: boolean;
-  empresa: { id: string; nome: string; estado: string; plano?: string } | null;
+  empresa: { id: string; nome: string; estado: string; plano: PlanoFeatures | null } | null;
   profile: {
     id: string;
     userId: string;
@@ -18,6 +19,9 @@ export type AuthUser = {
     telefone: string;
     endereco: string;
     bio: string;
+    papel: string;
+    valorHora: number;
+    taxaCustoIndireto: number;
   } | null;
 };
 
@@ -67,7 +71,9 @@ export function profileFromUser(user: AuthUser): PerfilUtilizador {
     telefone: p?.telefone ?? "",
     endereco: p?.endereco ?? "",
     negocio: user.empresa?.nome ?? "",
-    papel: user.perfil ?? "administrador",
+    papel: p?.papel || user.perfil || "administrador",
     bio: p?.bio ?? "",
+    valorHora: p?.valorHora ?? 0,
+    taxaCustoIndireto: p?.taxaCustoIndireto ?? 0,
   };
 }

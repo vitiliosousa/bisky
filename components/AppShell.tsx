@@ -44,7 +44,6 @@ function getBackHref(pathname: string): string | undefined {
     return `/${parts[0]}`;
   }
   if (pathname === "/perfil/editar") return "/perfil";
-  if (pathname === "/negocio" || pathname === "/financas") return "/dashboard";
   if (pathname === "/notificacoes") return "/dashboard";
   if (parts.length === 1) return "/dashboard";
   return "/dashboard";
@@ -96,6 +95,12 @@ function getPageInfo(pathname: string) {
   if (pathname.startsWith("/calendario/") && pathname !== "/calendario") {
     return { title: "Detalhe do evento", subtitle: "Data, hora e tipo" };
   }
+  if (pathname === "/contas-receber") {
+    return { title: "Contas a receber", subtitle: "O que os clientes devem" };
+  }
+  if (pathname === "/equipa") {
+    return { title: "Equipa", subtitle: "Quem tem acesso ao Bisky" };
+  }
   if (pathname === "/contas-pagar/novo") {
     return { title: "Nova conta", subtitle: "Fornecedor, valor e vencimento" };
   }
@@ -108,13 +113,7 @@ function getPageInfo(pathname: string) {
   if (pathname === "/notificacoes") {
     return { title: "Notificações", subtitle: "Alertas de estoque e contas" };
   }
-  if (pathname === "/negocio") {
-    return { title: "Negócio", subtitle: "Clientes, produtos e operações" };
-  }
-  if (pathname === "/financas") {
-    return { title: "Finanças", subtitle: "Caixa, contas e relatórios" };
-  }
-if (pathname === "/perdas/novo") {
+  if (pathname === "/perdas/novo") {
     return { title: "Nova perda", subtitle: "Registe um desperdício ou baixa" };
   }
   if (pathname.startsWith("/perdas/") && pathname !== "/perdas") {

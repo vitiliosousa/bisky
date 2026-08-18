@@ -11,6 +11,7 @@ import {
   MapPin,
   Pencil,
   Phone,
+  UsersRound,
 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
@@ -222,6 +223,19 @@ export default function PerfilPage() {
         <span>
           <span className="block text-sm font-semibold text-ink">Calculadora</span>
           <span className="block text-xs text-muted">Ferramentas de cálculo</span>
+        </span>
+      </Link>
+
+      <Link
+        href="/equipa"
+        className="card flex items-center gap-3 transition hover:bg-[#fafafa]"
+      >
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-blueberry-soft text-blueberry">
+          <UsersRound className="size-4.5" strokeWidth={1.75} />
+        </span>
+        <span>
+          <span className="block text-sm font-semibold text-ink">Equipa</span>
+          <span className="block text-xs text-muted">Quem tem acesso ao Bisky</span>
         </span>
       </Link>
     </div>

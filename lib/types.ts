@@ -1,3 +1,12 @@
+export type PlanoFeatures = {
+  nome: string;
+  maxUtilizadores: number | null;
+  temContasFinanceiras: boolean;
+  temRelatoriosAvancados: boolean;
+  temExportacao: boolean;
+  temEquipa: boolean;
+};
+
 export type Unidade = "kg" | "g" | "l" | "ml" | "un";
 
 export type EstadoPedido =
@@ -45,6 +54,8 @@ export interface Produto {
   receita: ItemReceita[];
   modoPreparo?: string[];
   materiaisNecessarios?: ItemMaterial[];
+  /** Tempo total de preparo, em horas — usado para calcular o custo de mão de obra. */
+  tempoPreparoHoras?: number;
 }
 
 export interface ItemPedido {
