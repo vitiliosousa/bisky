@@ -1,5 +1,6 @@
 "use client";
 
+import { dataLocal } from "@/lib/format";
 import {
   adminEmpresas,
   diasRestantes,
@@ -37,7 +38,7 @@ function ModalRenovar({ empresa, onClose, onSaved }: {
   const [erro, setErro] = useState<string | null>(null);
 
   const dataAtual = empresa.dataExpiracao
-    ? new Date(empresa.dataExpiracao).toISOString().slice(0, 10)
+    ? dataLocal(new Date(empresa.dataExpiracao))
     : "";
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {

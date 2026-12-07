@@ -14,6 +14,7 @@ import { Header } from "./Header";
 import { NavProgress } from "./NavProgress";
 import { NAV_ALL, Sidebar } from "./Sidebar";
 import { Toaster } from "./ui";
+import { primeiraRota, temAcesso } from "@/lib/acessos";
 import { clearAuth, fetchMe, isAuthenticated } from "@/lib/auth";
 import { useStore } from "@/lib/store";
 
@@ -171,7 +172,7 @@ function getPageInfo(pathname: string) {
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { loading: storeLoading } = useStore();
+  const { loading: storeLoading, acessos } = useStore();
   const [ready, setReady] = useState(false);
   const [user, setUser] = useState("");
   const [papel, setPapel] = useState("Confeiteira");
@@ -185,6 +186,10 @@ export function AppShell({ children }: { children: ReactNode }) {
     async function checkAuth() {
       try {
         const me = await fetchMe();
+        if (me.mustChangePassword) {
+          router.replace("/primeiro-acesso");
+          return;
+        }
         if (me.isAdmin) {
           router.replace("/admin");
           return;
@@ -218,12 +223,18 @@ export function AppShell({ children }: { children: ReactNode }) {
     };
   }, [router]);
 
+  // Sem acesso a esta tela → leva o utilizador para a primeira a que pode entrar.
+  const semAcesso = ready && !storeLoading && !temAcesso(acessos, pathname);
+  useEffect(() => {
+    if (semAcesso) router.replace(primeiraRota(acessos));
+  }, [semAcesso, acessos, router]);
+
   function sair() {
     clearAuth();
     router.replace("/login");
   }
 
-  if (!ready || storeLoading) {
+  if (!ready || storeLoading || semAcesso) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-page">
         <svg
@@ -248,6 +259,10 @@ export function AppShell({ children }: { children: ReactNode }) {
   const ROOT_TABS = ["/dashboard", "/pedidos", "/calendario", "/perfil"];
   const showBack = !ROOT_TABS.includes(pathname);
   const backHref = getBackHref(pathname);
+  const abas = BOTTOM_NAV.filter((n) => temAcesso(acessos, n.href));
+  const abasEsq = abas.slice(0, Math.ceil(abas.length / 2));
+  const abasDir = abas.slice(Math.ceil(abas.length / 2));
+  const podeCriarPedido = acessos.includes("pedidos");
 
   return (
     <div className="flex min-h-dvh bg-page">
@@ -273,7 +288,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
         {/* Bottom nav — só mobile */}
         <nav className="fixed inset-x-0 bottom-0 z-20 flex items-stretch border-t border-line bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
-          {BOTTOM_NAV.slice(0, 2).map((item) => {
+          {abasEsq.map((item) => {
             const Icon = item.icon;
             const active = isTabActive(item.href, pathname);
             return (
@@ -290,6 +305,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             );
           })}
 
+          {podeCriarPedido && (
           <div className="flex flex-1 items-center justify-center">
             <Link
               href="/pedidos/novo"
@@ -299,8 +315,9 @@ export function AppShell({ children }: { children: ReactNode }) {
               <Plus className="size-6 text-white" strokeWidth={2.5} />
             </Link>
           </div>
+          )}
 
-          {BOTTOM_NAV.slice(2).map((item) => {
+          {abasDir.map((item) => {
             const Icon = item.icon;
             const active = isTabActive(item.href, pathname);
             return (

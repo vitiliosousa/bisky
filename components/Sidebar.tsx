@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { BiskyLogo } from "./BiskyLogo";
 import { ProBadge } from "./ProGate";
+import { moduloDaRota } from "@/lib/acessos";
 import { useStore } from "@/lib/store";
 
 export type NavItem = {
@@ -75,7 +76,7 @@ function NavLink({
         strokeWidth={1.75}
       />
       <span className="flex-1">{item.label}</span>
-      {bloqueado && <ProBadge />}
+      {bloqueado && <ProBadge plano={item.href === "/equipa" ? "Business" : "Pro"} />}
     </Link>
   );
 }
@@ -88,7 +89,8 @@ function rotaBloqueada(href: string, plano: ReturnType<typeof useStore>["plano"]
 }
 
 export function Sidebar({ pathname }: { pathname: string }) {
-  const { plano } = useStore();
+  const { plano, acessos } = useStore();
+  const visivel = (item: NavItem) => acessos.includes(moduloDaRota(item.href) ?? "");
 
   return (
     <aside className="sticky top-0 hidden h-dvh w-(--sidebar-w) shrink-0 flex-col bg-[#f8f8f9] lg:flex">
@@ -99,14 +101,14 @@ export function Sidebar({ pathname }: { pathname: string }) {
 
         <nav className="flex-1 overflow-y-auto px-3 pb-4">
           <div className="space-y-1">
-            {NAV_MAIN.map((item) => (
+            {NAV_MAIN.filter(visivel).map((item) => (
               <NavLink
                 key={item.href}
                 item={item}
                 active={pathname === item.href || pathname.startsWith(item.href + "/")}
               />
             ))}
-            {NAV_FIN.map((item) => (
+            {NAV_FIN.filter(visivel).map((item) => (
               <NavLink
                 key={item.href}
                 item={item}

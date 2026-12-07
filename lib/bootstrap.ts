@@ -34,6 +34,7 @@ export type BootstrapData = {
   } | null;
   gastoExtra: Record<string, { pedidos: number; gasto: number }>;
   plano: PlanoFeatures | null;
+  acessos: string[];
 };
 
 export function mapBootstrap(data: BootstrapData) {
@@ -55,6 +56,7 @@ export function mapBootstrap(data: BootstrapData) {
     materiais: data.materiais,
     gastoExtra: data.gastoExtra ?? {},
     plano: data.plano,
+    acessos: data.acessos ?? [],
   };
 }
 

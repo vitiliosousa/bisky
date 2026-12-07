@@ -12,7 +12,7 @@ import { useState } from "react";
 export default function IngredienteDetalhePage() {
   const params = useParams<{ id: string }>();
   const router = useRouter();
-  const { ingredientes, upsertIngrediente, removeIngrediente } = useStore();
+  const { ingredientes, registarCompra, removeIngrediente } = useStore();
   const { confirm, dialog } = useConfirmDelete();
   const [entradaQty, setEntradaQty] = useState("");
   const [entradaPreco, setEntradaPreco] = useState("");
@@ -180,12 +180,7 @@ export default function IngredienteDetalhePage() {
                 return;
               }
               try {
-                await upsertIngrediente({
-                  ...ing,
-                  quantidadeAtual: ing.quantidadeAtual + qty,
-                  quantidadeCompra: qty,
-                  precoCompra: preco,
-                });
+                await registarCompra(ing.id, qty, preco);
                 setEntradaQty("");
                 setEntradaPreco("");
                 toast(`Compra registada: +${qty} ${ing.unidade}.`, "success");

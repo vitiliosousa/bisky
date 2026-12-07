@@ -72,10 +72,6 @@ export default function AdminConfiguracoesPage() {
             <div key={plano.id} className="rounded-2xl border border-line bg-[#f8f8f9] p-4 space-y-1">
               <p className="text-xs font-semibold text-muted uppercase tracking-wide">{plano.nome}</p>
               <p className="text-lg font-bold text-ink">{mzn(plano.preco)}<span className="text-xs font-normal text-muted">/mês</span></p>
-              <p className="text-xs text-muted">
-                {plano.maxUtilizadores ? `${plano.maxUtilizadores} util.` : "Util. ilimitados"} ·{" "}
-                {plano.maxPedidos ? `${plano.maxPedidos} pedidos` : "Pedidos ilimitados"}
-              </p>
               <p className="text-[0.65rem] text-strawberry font-semibold">
                 {plano.empresasActivas ?? 0} empresas activas
               </p>

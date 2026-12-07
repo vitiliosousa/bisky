@@ -42,9 +42,9 @@ export function IngredienteForm({
       await upsertIngrediente({
         ...edit,
         // Stock e compra só via "Registrar compra" no detalhe
-        quantidadeAtual: isNovo ? 0 : Number(initial.quantidadeAtual) || 0,
-        precoCompra: isNovo ? 0 : Number(initial.precoCompra) || 0,
-        quantidadeCompra: isNovo ? 1 : Number(initial.quantidadeCompra) || 1,
+        quantidadeAtual: isNovo ? 0 : undefined,
+        precoCompra: isNovo ? 0 : undefined,
+        quantidadeCompra: isNovo ? 1 : undefined,
         estoqueMinimo: Number(edit.estoqueMinimo) || 0,
       });
       toast(isNovo ? "Ingrediente adicionado." : "Ingrediente atualizado.");

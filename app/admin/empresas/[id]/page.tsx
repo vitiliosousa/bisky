@@ -1,5 +1,6 @@
 "use client";
 
+import { dataLocal } from "@/lib/format";
 import {
   adminEmpresas,
   adminUtilizadores,
@@ -88,7 +89,7 @@ function ModalValidade({ empresa, planos, onClose, onSave }: {
   }
 
   const dataAtual = empresa.dataExpiracao
-    ? new Date(empresa.dataExpiracao).toISOString().slice(0, 10)
+    ? dataLocal(new Date(empresa.dataExpiracao))
     : "";
 
   return (
@@ -174,8 +175,8 @@ function ModalNovoUtilizador({ empresaId: empresaId, onClose, onSave }: {
               name="password"
               type={mostrarSenha ? "text" : "password"}
               required
-              minLength={6}
-              placeholder="Mínimo 6 caracteres"
+              minLength={8}
+              placeholder="Mínimo 8 caracteres"
               className="field pr-10"
             />
             <button
@@ -255,8 +256,8 @@ function ModalResetSenha({ u, empresaId: empresaId, onClose, onSave }: {
               name="novaSenha"
               type={mostrarSenha ? "text" : "password"}
               required
-              minLength={6}
-              placeholder="Mínimo 6 caracteres"
+              minLength={8}
+              placeholder="Mínimo 8 caracteres"
               className="field pr-10"
             />
             <button type="button" onClick={() => setMostrarSenha(v => !v)}
@@ -267,7 +268,7 @@ function ModalResetSenha({ u, empresaId: empresaId, onClose, onSave }: {
         </div>
         <div>
           <label className="mb-1.5 block text-xs font-medium text-muted">Confirmar senha *</label>
-          <input name="confirma" type={mostrarSenha ? "text" : "password"} required minLength={6} placeholder="Repetir senha" className="field" />
+          <input name="confirma" type={mostrarSenha ? "text" : "password"} required minLength={8} placeholder="Repetir senha" className="field" />
         </div>
         {erro && <p className="text-xs text-strawberry">{erro}</p>}
         <div className="flex gap-2 pt-1">
@@ -497,7 +498,6 @@ export default function EmpresaDetailPage({ params }: { params: Promise<{ id: st
                 <h2 className="text-sm font-semibold text-ink">Utilizadores</h2>
                 <p className="text-xs text-muted">
                   {empresa.utilizadores.length} utilizadores
-                  {empresa.plano?.maxUtilizadores ? ` · máx ${empresa.plano.maxUtilizadores}` : " · ilimitados"}
                 </p>
               </div>
               <button

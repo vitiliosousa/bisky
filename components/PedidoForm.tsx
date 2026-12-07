@@ -1,6 +1,7 @@
 "use client";
 
 import { FormActions, toast, type FormSubmit } from "@/components/ui";
+import { custoUnitarioItemPedido } from "@/lib/cost";
 import { hoje } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import type { ItemPedido, ItemReceita, Pedido, Unidade } from "@/lib/types";
@@ -32,8 +33,24 @@ export function PedidoForm({
   onDone: () => void;
   onCancel: () => void;
 }) {
-  const { clientes, produtos, ingredientes, upsertPedido, upsertCliente } =
-    useStore();
+  const {
+    clientes,
+    produtos,
+    ingredientes,
+    materiais,
+    valorHora,
+    taxaCustoIndireto,
+    upsertPedido,
+    upsertCliente,
+  } = useStore();
+
+  /** Custo de 1 unidade de um item agora — guardado no pedido como histórico. */
+  function custoDoItem(item: ItemPedido) {
+    return custoUnitarioItemPedido(item, produtos, ingredientes, materiais, {
+      valorHora,
+      taxaCustoIndireto,
+    });
+  }
   const [edit, setEdit] = useState<PedidoDraft>(initial);
 
   const [buscaCliente, setBuscaCliente] = useState("");
@@ -88,14 +105,13 @@ export function PedidoForm({
   function addProduto(produtoId: string) {
     const produto = produtos.find((p) => p.id === produtoId);
     if (!produto) return;
-    const itens = [
-      ...edit.itens,
-      {
-        produtoId,
-        quantidade: 1,
-        receitaAjustada: produto.receita.map((r) => ({ ...r })),
-      },
-    ];
+    const novo: ItemPedido = {
+      produtoId,
+      quantidade: 1,
+      receitaAjustada: produto.receita.map((r) => ({ ...r })),
+    };
+    novo.custoUnitario = custoDoItem(novo);
+    const itens = [...edit.itens, novo];
     setItens(itens);
     setBuscaProduto("");
     setProdutoDropOpen(false);
@@ -110,7 +126,13 @@ export function PedidoForm({
 
   function setReceitaDoItem(i: number, receita: ItemReceita[]) {
     const itens = edit.itens.map((item, idx) =>
-      idx === i ? { ...item, receitaAjustada: receita } : item,
+      idx === i
+        ? {
+            ...item,
+            receitaAjustada: receita,
+            custoUnitario: custoDoItem({ ...item, receitaAjustada: receita }),
+          }
+        : item,
     );
     setEdit({ ...edit, itens });
   }

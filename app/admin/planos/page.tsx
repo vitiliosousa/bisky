@@ -3,7 +3,7 @@
 import { adminPlanos, type AdminPlano } from "@/lib/admin-api";
 import { ApiError } from "@/lib/api";
 import { mzn } from "@/lib/format";
-import { Check, Infinity as InfinityIcon, Loader2, Users, X } from "lucide-react";
+import { Check, Loader2, X } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 
 const FUNCIONALIDADES: { key: "temContasFinanceiras" | "temRelatoriosAvancados" | "temExportacao" | "temEquipa"; label: string }[] = [
@@ -23,14 +23,10 @@ function PlanoCard({ plano, onSaved }: { plano: AdminPlano; onSaved: () => void 
     setErro(null);
     setSaving(true);
     const fd = new FormData(e.currentTarget);
-    const maxUtil = fd.get("maxUtilizadores") as string;
-    const maxPed = fd.get("maxPedidos") as string;
     try {
       await adminPlanos.update(plano.id, {
         preco: Number(fd.get("preco")),
         descricao: fd.get("descricao") as string,
-        maxUtilizadores: maxUtil ? Number(maxUtil) : null,
-        maxPedidos: maxPed ? Number(maxPed) : null,
         temContasFinanceiras: fd.get("temContasFinanceiras") === "on",
         temRelatoriosAvancados: fd.get("temRelatoriosAvancados") === "on",
         temExportacao: fd.get("temExportacao") === "on",
@@ -66,28 +62,6 @@ function PlanoCard({ plano, onSaved }: { plano: AdminPlano; onSaved: () => void 
           <div>
             <label className="mb-1 block text-xs font-medium text-muted">Preço (MZN/mês)</label>
             <input name="preco" type="number" min="0" required defaultValue={plano.preco} className="field" />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-medium text-muted">Máx. utilizadores</label>
-            <input
-              name="maxUtilizadores"
-              type="number"
-              min="1"
-              defaultValue={plano.maxUtilizadores ?? ""}
-              placeholder="Ilimitado"
-              className="field"
-            />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-medium text-muted">Máx. pedidos</label>
-            <input
-              name="maxPedidos"
-              type="number"
-              min="1"
-              defaultValue={plano.maxPedidos ?? ""}
-              placeholder="Ilimitado"
-              className="field"
-            />
           </div>
           <div>
             <label className="mb-1.5 block text-xs font-medium text-muted">Funcionalidades</label>
@@ -131,20 +105,6 @@ function PlanoCard({ plano, onSaved }: { plano: AdminPlano; onSaved: () => void 
           </div>
 
           <div className="space-y-2 text-sm">
-            <div className="flex items-center justify-between">
-              <span className="flex items-center gap-1.5 text-muted">
-                <Users className="size-3.5" strokeWidth={1.75} /> Utilizadores
-              </span>
-              <span className="font-semibold text-ink">
-                {plano.maxUtilizadores ?? <InfinityIcon className="inline size-4" strokeWidth={1.75} />}
-              </span>
-            </div>
-            <div className="flex items-center justify-between">
-              <span className="text-muted">Pedidos</span>
-              <span className="font-semibold text-ink">
-                {plano.maxPedidos ?? <InfinityIcon className="inline size-4" strokeWidth={1.75} />}
-              </span>
-            </div>
             <div className="flex items-center justify-between border-t border-line pt-2">
               <span className="text-muted">Empresas activas</span>
               <span className="font-semibold text-strawberry">{plano.empresasActivas ?? 0}</span>

@@ -2,7 +2,7 @@
 
 import { adminEmpresas, adminPlanos, type AdminPlano } from "@/lib/admin-api";
 import { ApiError } from "@/lib/api";
-import { mzn } from "@/lib/format";
+import { hoje, maisDias, mzn } from "@/lib/format";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
@@ -112,8 +112,8 @@ export default function NovaEmpresaPage() {
                     name="adminPassword"
                     type={mostrarSenha ? "text" : "password"}
                     required
-                    minLength={6}
-                    placeholder="Mínimo 6 caracteres"
+                    minLength={8}
+                    placeholder="Mínimo 8 caracteres"
                     className="field pr-10"
                   />
                   <button
@@ -165,10 +165,6 @@ export default function NovaEmpresaPage() {
                         {mzn(plano.preco)}/mês
                       </span>
                     </div>
-                    <span className="mt-0.5 text-xs text-muted">
-                      {plano.maxUtilizadores ? `${plano.maxUtilizadores} util.` : "Ilimitados"} ·{" "}
-                      {plano.maxPedidos ? `${plano.maxPedidos} pedidos` : "Pedidos ilimitados"}
-                    </span>
                   </button>
                 ))}
               </div>
@@ -215,7 +211,7 @@ export default function NovaEmpresaPage() {
                   type="date"
                   required
                   className="field"
-                  defaultValue={new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10)}
+                  defaultValue={maisDias(hoje(), 30)}
                 />
               </div>
             )}

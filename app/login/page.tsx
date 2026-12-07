@@ -22,7 +22,9 @@ export default function LoginPage() {
 
     try {
       const user = await login(email, pass);
-      router.replace(user.isAdmin ? "/admin" : "/dashboard");
+      router.replace(
+        user.mustChangePassword ? "/primeiro-acesso" : user.isAdmin ? "/admin" : "/dashboard",
+      );
     } catch (err) {
       setErro(
         err instanceof ApiError

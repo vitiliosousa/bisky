@@ -1,5 +1,6 @@
 "use client";
 
+import { hoje } from "@/lib/format";
 import { toast, type FormSubmit } from "@/components/ui";
 import { Loader2 } from "lucide-react";
 import { useStore } from "@/lib/store";
@@ -16,7 +17,7 @@ export function novoMovimentoDraft(): MovimentoDraft {
     tipo: "entrada",
     descricao: "",
     valor: 0,
-    data: new Date().toISOString().slice(0, 10),
+    data: hoje(),
     categoria: "Venda",
   };
 }

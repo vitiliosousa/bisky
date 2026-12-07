@@ -1,7 +1,7 @@
 "use client";
 
 import { api } from "@/lib/api";
-import { fetchMe } from "@/lib/auth";
+import { fetchMe, setToken } from "@/lib/auth";
 import { toast } from "@/components/ui";
 import { KeyRound, Mail, Pencil, UserRound } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
@@ -56,13 +56,15 @@ export default function AdminPerfilPage() {
   async function onChangePassword(e: FormEvent) {
     e.preventDefault();
     if (novaSenha !== confirmar) { toast("As senhas não coincidem.", "error"); return; }
-    if (novaSenha.length < 6) { toast("A nova senha deve ter pelo menos 6 caracteres.", "error"); return; }
+    if (novaSenha.length < 8) { toast("A nova senha deve ter pelo menos 8 caracteres.", "error"); return; }
     setSavingPw(true);
     try {
-      await api("/auth/change-password", {
+      const { token } = await api<{ token: string }>("/auth/change-password", {
         method: "PATCH",
         body: JSON.stringify({ senhaAtual, novaSenha }),
       });
+      // As sessões antigas deixam de valer; esta continua com o token novo.
+      setToken(token);
       toast("Senha alterada com sucesso.");
       setSenhaAtual("");
       setNovaSenha("");
@@ -193,7 +195,7 @@ export default function AdminPerfilPage() {
               className="field"
               type="password"
               required
-              placeholder="Mínimo 6 caracteres"
+              placeholder="Mínimo 8 caracteres"
               value={novaSenha}
               onChange={e => setNovaSenha(e.target.value)}
             />

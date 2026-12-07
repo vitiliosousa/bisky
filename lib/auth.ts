@@ -11,6 +11,10 @@ export type AuthUser = {
   perfil: "administrador" | "gerente" | "funcionario" | "caixa" | null;
   isAdmin: boolean;
   bloqueado: boolean;
+  /** Telas a que o utilizador pode aceder (já considera o plano). */
+  acessos: string[];
+  /** Tem de trocar as credenciais iniciais antes de usar a app. */
+  mustChangePassword: boolean;
   empresa: { id: string; nome: string; estado: string; plano: PlanoFeatures | null } | null;
   profile: {
     id: string;
@@ -60,7 +64,22 @@ export async function login(email: string, password: string) {
 }
 
 export async function fetchMe() {
-  return api<AuthUser>("/auth/me");
+  const { token, ...me } = await api<AuthUser & { token?: string }>("/auth/me");
+  // Sessão deslizante: o servidor devolve um token novo a cada abertura da app.
+  if (token) setToken(token);
+  return me as AuthUser;
+}
+
+export async function trocarCredenciais(data: {
+  senhaAtual: string;
+  novaSenha: string;
+  novoEmail?: string;
+}) {
+  const res = await api<{ ok: boolean; token: string }>("/auth/credentials", {
+    method: "PATCH",
+    body: JSON.stringify(data),
+  });
+  setToken(res.token);
 }
 
 export function profileFromUser(user: AuthUser): PerfilUtilizador {

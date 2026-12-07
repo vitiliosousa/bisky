@@ -23,8 +23,6 @@ export type AdminPlano = {
   id: string;
   nome: string;
   descricao: string;
-  maxUtilizadores: number | null;
-  maxPedidos: number | null;
   preco: number;
   ativo: boolean;
   temContasFinanceiras: boolean;

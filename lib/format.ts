@@ -43,13 +43,20 @@ export const labelsEvento: Record<TipoEvento, string> = {
   aniversario: "Aniversário",
 };
 
-/** Data local de hoje no formato YYYY-MM-DD. */
-export function hoje(): string {
-  const d = new Date();
+/**
+ * Data no fuso do aparelho, em YYYY-MM-DD. Não usar toISOString() para isto:
+ * devolve o dia em UTC, que em Moçambique é o anterior entre as 00h e as 02h.
+ */
+export function dataLocal(d: Date): string {
   const y = d.getFullYear();
   const m = String(d.getMonth() + 1).padStart(2, "0");
   const day = String(d.getDate()).padStart(2, "0");
   return `${y}-${m}-${day}`;
+}
+
+/** Data local de hoje no formato YYYY-MM-DD. */
+export function hoje(): string {
+  return dataLocal(new Date());
 }
 
 /** Soma dias a uma data ISO (YYYY-MM-DD). */

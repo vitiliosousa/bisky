@@ -2,7 +2,7 @@
 
 import { DetailCardActions, DetailTopBar } from "@/components/DetailActions";
 import { useConfirmDelete, toast } from "@/components/ui";
-import { dataCurta, hoje, maisMeses, mzn } from "@/lib/format";
+import { dataCurta, hoje, mzn } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import { AlertTriangle, Check, Clock, RefreshCw } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
@@ -10,8 +10,7 @@ import { useParams, useRouter } from "next/navigation";
 export default function ContaDetalhePage() {
   const params = useParams<{ id: string }>();
   const router = useRouter();
-  const { contasPagar, upsertContaPagar, removeContaPagar, upsertMovimento } =
-    useStore();
+  const { contasPagar, upsertContaPagar, removeContaPagar } = useStore();
   const { confirm, dialog } = useConfirmDelete();
 
   const conta = contasPagar.find((c) => c.id === params.id);
@@ -34,24 +33,7 @@ export default function ContaDetalhePage() {
   async function marcarPaga() {
     try {
       await upsertContaPagar({ ...conta!, paga: true });
-      await upsertMovimento({
-        tipo: "saida",
-        descricao: conta!.descricao
-          ? `${conta!.fornecedor} — ${conta!.descricao}`
-          : conta!.fornecedor,
-        valor: conta!.valor,
-        data: hojeISO,
-        categoria: "Fornecedores",
-      });
       if (conta!.recorrente) {
-        await upsertContaPagar({
-          fornecedor: conta!.fornecedor,
-          descricao: conta!.descricao,
-          valor: conta!.valor,
-          vencimento: maisMeses(conta!.vencimento, 1),
-          paga: false,
-          recorrente: true,
-        });
         toast("Paga. Conta do mês seguinte criada.", "success");
       } else {
         toast("Marcada como paga.", "success");

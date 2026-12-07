@@ -1,7 +1,7 @@
 "use client";
 
 import { FormActions, toast, type FormSubmit } from "@/components/ui";
-import { custoItemMaterial, custoItemReceita, custoProdutoDetalhado, margemLucro, precoSugerido } from "@/lib/cost";
+import { custoItemMaterial, custoItemReceita, custoProdutoDetalhado, margemLucro, precoSugerido, unidadesCompativeis } from "@/lib/cost";
 import { mzn } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import type { ItemMaterial, ItemReceita, Produto, Unidade } from "@/lib/types";
@@ -22,6 +22,7 @@ export function novoProdutoDraft(): ProdutoDraft {
     modoPreparo: [],
     materiaisNecessarios: [],
     tempoPreparoHoras: 0,
+    rendimento: 1,
   };
 }
 
@@ -66,6 +67,7 @@ export function ProdutoForm({
     edit.receita,
     edit.materiaisNecessarios,
     edit.tempoPreparoHoras,
+    edit.rendimento,
     edit.preco,
     ingredientes,
     materiais,
@@ -211,6 +213,21 @@ export function ProdutoForm({
               onChange={(e) => setEdit({ ...edit, tempoPreparoHoras: Number(e.target.value) })}
             />
           </label>
+          <label className="lbl">
+            Rendimento (unidades)
+            <input
+              type="number"
+              min={1}
+              step="any"
+              placeholder="Ex.: 12"
+              className="field"
+              value={edit.rendimento && edit.rendimento !== 1 ? edit.rendimento : ""}
+              onChange={(e) => setEdit({ ...edit, rendimento: Number(e.target.value) || 1 })}
+            />
+            <span className="mt-1 block text-[0.65rem] text-muted">
+              Quantas unidades a receita rende. Receita e tempo de preparo são do lote; o preço e o custo são por unidade.
+            </span>
+          </label>
         </div>
       </div>
 
@@ -270,6 +287,7 @@ export function ProdutoForm({
               {edit.receita.map((r, i) => {
                 const ing = ingredientes.find((x) => x.id === r.ingredienteId);
                 const custoLinha = custoItemReceita(r, ingredientes);
+                const incompativel = !!ing && !unidadesCompativeis(r.unidade, ing.unidade);
                 return (
                   <li
                     key={r.ingredienteId}
@@ -279,6 +297,11 @@ export function ProdutoForm({
                       <span className="truncate rounded-full bg-[#f4f5f7] px-3 py-2.5 text-sm font-medium text-ink sm:px-3.5">
                         {ing?.nome ?? "Ingrediente removido"}
                       </span>
+                      {incompativel && (
+                        <span className="mt-0.5 pl-3 text-[0.65rem] text-strawberry">
+                          Unidade incompatível com {ing!.unidade}
+                        </span>
+                      )}
                       {custoLinha > 0 && (
                         <span className="mt-0.5 pl-3 text-[0.65rem] text-muted">
                           {mzn(Math.round(custoLinha))}

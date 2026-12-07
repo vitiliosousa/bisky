@@ -1,4 +1,5 @@
-const CACHE = "bisky-v1";
+// Mudar a versão apaga as caches antigas no "activate" (a v1 guardou respostas da API).
+const CACHE = "bisky-v2";
 const PRECACHE = ["/", "/login"];
 
 self.addEventListener("install", (event) => {
@@ -23,11 +24,9 @@ self.addEventListener("fetch", (event) => {
   const { request } = event;
   const url = new URL(request.url);
 
-  // Deixa o browser lidar com extensões de devtools e outros protocolos
-  if (!url.protocol.startsWith("http")) return;
-
-  // API: sempre rede, sem cache
-  if (url.pathname.startsWith("/api/")) return;
+  // Só tratamos GET da própria app. A API (outra origem), as escritas e as
+  // extensões do browser seguem directamente para a rede, sem cache.
+  if (request.method !== "GET" || url.origin !== self.location.origin) return;
 
   // Navegação: rede primeiro, fallback para / em cache (app shell)
   if (request.mode === "navigate") {
@@ -36,6 +35,13 @@ self.addEventListener("fetch", (event) => {
     );
     return;
   }
+
+  // Lista explícita do que pode ir para a cache: tudo o resto vai sempre à rede
+  const estatico =
+    url.pathname.startsWith("/_next/static/") ||
+    (!url.pathname.startsWith("/api/") &&
+      (url.pathname === "/manifest.json" || /\.(svg|png|jpe?g|webp|ico|woff2?)$/.test(url.pathname)));
+  if (!estatico) return;
 
   // Estáticos (_next/static, public/): stale-while-revalidate
   event.respondWith(

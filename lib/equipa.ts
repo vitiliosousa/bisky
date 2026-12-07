@@ -9,12 +9,13 @@ export type MembroEquipa = {
   perfil: PerfilUtilizador;
   bloqueado: boolean;
   ultimoAcesso: string | null;
+  /** Telas atribuídas (vazio para administradores, que têm acesso total). */
+  acessos: string[];
   eu: boolean;
 };
 
 export type EquipaResponse = {
   membros: MembroEquipa[];
-  maxUtilizadores: number | null;
 };
 
 export const PERFIL_LABEL: Record<PerfilUtilizador, string> = {
@@ -33,6 +34,7 @@ export function convidarMembro(data: {
   password: string;
   nome: string;
   perfil: PerfilUtilizador;
+  acessos?: string[];
 }) {
   return api<MembroEquipa>("/api/equipa", {
     method: "POST",
@@ -42,7 +44,7 @@ export function convidarMembro(data: {
 
 export function alterarMembro(
   id: string,
-  data: Partial<{ perfil: PerfilUtilizador; bloqueado: boolean; novaSenha: string }>,
+  data: Partial<{ perfil: PerfilUtilizador; bloqueado: boolean; novaSenha: string; acessos: string[] }>,
 ) {
   return api<MembroEquipa>(`/api/equipa/${id}`, {
     method: "PATCH",

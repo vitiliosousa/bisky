@@ -1,5 +1,6 @@
 "use client";
 
+import { dataLocal } from "@/lib/format";
 import {
   adminAuditoria,
   LABEL_AUDITORIA,
@@ -85,7 +86,7 @@ export default function AuditoriaPage() {
   const porData = useMemo(() => {
     const grupos: Record<string, AdminAuditoriaItem[]> = {};
     for (const log of filtrados) {
-      const data = new Date(log.dataHora).toISOString().slice(0, 10);
+      const data = dataLocal(new Date(log.dataHora));
       if (!grupos[data]) grupos[data] = [];
       grupos[data].push(log);
     }

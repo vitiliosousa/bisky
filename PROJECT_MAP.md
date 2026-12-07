@@ -9,6 +9,7 @@
 |--------|------|----------------------|-----------|
 | Landing | / | app/page.tsx | Redireciona para /dashboard |
 | Login | /login | app/login/page.tsx | Formulário de login (sem registo público) |
+| Primeiro acesso | /primeiro-acesso | app/primeiro-acesso/page.tsx | Troca obrigatória de email/senha iniciais (admin criado com credenciais por omissão) |
 | Dashboard | /dashboard | app/(app)/dashboard/page.tsx | Visão geral do negócio |
 | Produtos | /produtos | app/(app)/produtos/page.tsx | Lista de produtos |
 | Produto detalhe | /produtos/[id] | app/(app)/produtos/[id]/page.tsx | Detalhe do produto |
@@ -52,7 +53,7 @@
 | Calc. escalar | /calculadora/escalar-receita | app/(app)/calculadora/escalar-receita/page.tsx | Escalar ingredientes para outra quantidade |
 | Calc. preço venda | /calculadora/preco-de-venda | app/(app)/calculadora/preco-de-venda/page.tsx | Preço de venda com margem desejada |
 | Calc. equilíbrio | /calculadora/ponto-de-equilibrio | app/(app)/calculadora/ponto-de-equilibrio/page.tsx | Ponto de equilíbrio mensal |
-| Equipa | /equipa | app/(app)/equipa/page.tsx | Lista de utilizadores da empresa; administrador/gerente podem convidar, mudar função, bloquear e remover |
+| Equipa | /equipa | app/(app)/equipa/page.tsx | Lista de utilizadores da empresa; administrador/gerente podem convidar, escolher as telas de cada membro (limitadas pelo plano), mudar função, bloquear e remover |
 
 ## Páginas & Rotas — Painel Admin (isAdmin guard)
 
@@ -79,7 +80,7 @@
 | User | Todos os utilizadores (empresa-users + admin do sistema via `isAdmin`) |
 | Profile | Dados de perfil do utilizador (nome, telefone, endereço, bio) |
 | Empresa | Tenant raiz — cada confeitaria é uma empresa |
-| Plano | Planos de subscrição (Starter / Pro / Enterprise) |
+| Plano | Planos de subscrição (Bisky Start / Bisky Pro / Bisky Business) |
 | Activacao | Histórico de subscrições activas por empresa |
 | AuditoriaAdmin | Log de acções administrativas (criar empresa, bloquear user, etc.) |
 | ConfiguracaoSistema | Configurações globais do sistema (singleton) |
@@ -92,3 +93,11 @@
 | ContaPagar | Contas a pagar a fornecedores |
 | EventoCalendario | Eventos e entregas no calendário |
 | Perda | Registo de desperdícios de ingredientes ou produtos |
+
+## Acessos por tela
+
+- Cada `User` não-administrador tem `acessos` (lista de módulos). O perfil `administrador` da empresa tem acesso a tudo o que o plano inclui.
+- Acesso efectivo = acessos atribuídos ∩ módulos do plano (`contas-pagar`/`contas-receber` → temContasFinanceiras, `relatorios` → temRelatoriosAvancados, `equipa` → temEquipa; no trial, todos).
+- Backend: `src/lib/acessos.ts` (módulos e `RECURSOS`: que módulos leem/escrevem cada recurso) + hook `app.acesso("recurso")` em cada rota; o `/api/bootstrap` só devolve dados das áreas permitidas.
+- Frontend: `lib/acessos.ts` (espelho), menu/aba inferior filtrados e `AppShell` redirecciona se a rota não for permitida.
+- Sessão: token de 90 dias renovado em cada `/auth/me`; cada pedido revalida bloqueio, estado/validade da empresa e acessos na BD.

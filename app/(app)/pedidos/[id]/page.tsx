@@ -3,7 +3,7 @@
 import { DetailCardActions, DetailTopBar } from "@/components/DetailActions";
 import { useConfirmDelete, StatusBadge, toast } from "@/components/ui";
 import { consumoDoPedido, formatQty } from "@/lib/cost";
-import { dataCurta, hoje, mzn, pedidoAberto } from "@/lib/format";
+import { dataCurta, mzn, pedidoAberto } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import { Box, Check, Loader2, Package, Truck } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
@@ -28,7 +28,6 @@ export default function PedidoDetalhePage() {
     ingredientes,
     materiais,
     upsertPedido,
-    upsertMovimento,
     consumirPedido,
     removePedido,
   } = useStore();
@@ -153,6 +152,26 @@ export default function PedidoDetalhePage() {
         </div>
       </div>
 
+      {pedido.itens.length > 0 && pedido.itens.every((i) => i.custoUnitario !== undefined) && (() => {
+        const custo = pedido.itens.reduce((s, i) => s + (i.custoUnitario ?? 0) * i.quantidade, 0);
+        const lucro = pedido.valor - custo;
+        return (
+          <div className="card">
+            <div className="flex items-center justify-between text-sm">
+              <span className="text-muted">Custo de produção (na data do pedido)</span>
+              <span className="font-semibold text-ink">{mzn(Math.round(custo))}</span>
+            </div>
+            <div className="mt-1.5 flex items-center justify-between text-sm">
+              <span className="text-muted">Margem</span>
+              <span className={`font-semibold ${lucro >= 0 ? "text-mint" : "text-strawberry"}`}>
+                {mzn(Math.round(lucro))}
+                {pedido.valor > 0 ? ` · ${Math.round((lucro / pedido.valor) * 100)}%` : ""}
+              </span>
+            </div>
+          </div>
+        );
+      })()}
+
       {(pedidoAberto(pedido.estado) || pedido.valor - pedido.pago > 0) && (
         <div className="card space-y-3">
           <div>
@@ -187,13 +206,6 @@ export default function PedidoDetalhePage() {
                         ...pedido,
                         pago: Math.min(pedido.valor, pedido.pago + val),
                       });
-                      await upsertMovimento({
-                        tipo: "entrada",
-                        descricao: `Pagamento — ${cliente?.nome ?? "cliente"}`,
-                        valor: val,
-                        data: hoje(),
-                        categoria: "Pedidos",
-                      });
                       setPagamentoValor("");
                       toast("Pagamento registado.", "success");
                     } catch (err) {
@@ -223,6 +235,7 @@ export default function PedidoDetalhePage() {
                 try {
                   await upsertPedido({
                     ...pedido,
+                    pago: undefined,
                     estado: "entregue",
                   });
                   toast("Produto marcado como levado.", "success");
@@ -359,6 +372,7 @@ export default function PedidoDetalhePage() {
                     if (result.ok) {
                       await upsertPedido({
                         ...pedido,
+                        pago: undefined,
                         estoqueConsumido: true,
                       });
                       toast("Estoque actualizado.", "success");

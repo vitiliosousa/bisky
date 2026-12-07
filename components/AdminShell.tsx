@@ -141,6 +141,10 @@ export function AdminShell({ children }: { children: ReactNode }) {
     async function checkAuth() {
       try {
         const me = await fetchMe();
+        if (me.mustChangePassword) {
+          router.replace("/primeiro-acesso");
+          return;
+        }
         if (!me.isAdmin) {
           router.replace("/dashboard");
           return;

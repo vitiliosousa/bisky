@@ -13,6 +13,7 @@ import { api } from "./api";
 import type { BootstrapData } from "./bootstrap";
 import { mapBootstrap, mapPedido, mapProduto } from "./bootstrap";
 import { getToken } from "./auth";
+import { hoje } from "./format";
 import type {
   Cliente,
   ContaPagar,
@@ -25,6 +26,11 @@ import type {
   PlanoFeatures,
   Produto,
 } from "./types";
+
+type CamposStock = "quantidadeAtual" | "precoCompra" | "quantidadeCompra";
+/** Ao editar, o stock e a compra omitidos ficam como estão no servidor. */
+type IngredienteGravar = Omit<Ingrediente, "id" | CamposStock> &
+  Partial<Pick<Ingrediente, CamposStock>> & { id?: string };
 
 type Store = {
   loading: boolean;
@@ -46,14 +52,18 @@ type Store = {
   taxaCustoIndireto: number;
   /** Plano da empresa e funcionalidades disponíveis (já considera acesso total durante o trial). */
   plano: PlanoFeatures | null;
+  /** Telas a que o utilizador tem acesso. */
+  acessos: string[];
   upsertCliente: (c: Omit<Cliente, "id"> & { id?: string }) => Promise<Cliente>;
   removeCliente: (id: string) => Promise<void>;
   upsertProduto: (p: Omit<Produto, "id"> & { id?: string }) => Promise<void>;
   removeProduto: (id: string) => Promise<void>;
-  upsertIngrediente: (i: Omit<Ingrediente, "id"> & { id?: string }) => Promise<void>;
+  upsertIngrediente: (i: IngredienteGravar) => Promise<void>;
   removeIngrediente: (id: string) => Promise<void>;
+  registarCompra: (id: string, quantidade: number, preco: number) => Promise<void>;
+  /** Sem "pago", o servidor mantém o valor que já tem. */
   upsertPedido: (
-    p: Omit<Pedido, "id" | "criadoEm"> & { id?: string; criadoEm?: string },
+    p: Omit<Pedido, "id" | "criadoEm" | "pago"> & { id?: string; criadoEm?: string; pago?: number },
   ) => Promise<void>;
   removePedido: (id: string) => Promise<void>;
   atualizarEstado: (pedidoId: string, estado: Pedido["estado"]) => Promise<void>;
@@ -90,6 +100,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [valorHora, setValorHora] = useState(0);
   const [taxaCustoIndireto, setTaxaCustoIndireto] = useState(0);
   const [plano, setPlano] = useState<PlanoFeatures | null>(null);
+  const [acessos, setAcessos] = useState<string[]>([]);
 
   const applyBootstrap = useCallback((data: BootstrapData) => {
     const mapped = mapBootstrap(data);
@@ -105,6 +116,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setValorHora(data.profile?.valorHora ?? 0);
     setTaxaCustoIndireto(data.profile?.taxaCustoIndireto ?? 0);
     setPlano(data.plano ?? null);
+    setAcessos(mapped.acessos);
   }, []);
 
   const reload = useCallback(async () => {
@@ -131,6 +143,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     window.addEventListener("bisky:profile-updated", reload);
     return () => window.removeEventListener("bisky:profile-updated", reload);
   }, [reload]);
+
+  /** O servidor cria os movimentos dos pagamentos; vai buscá-los sem recarregar a app. */
+  const recarregarCaixa = useCallback(async () => {
+    const lista = await api<MovimentoCaixa[]>("/api/movimentos").catch(() => null);
+    if (lista) setMovimentos(lista);
+  }, []);
 
   const upsertCliente = useCallback(
     async (c: Omit<Cliente, "id"> & { id?: string }) => {
@@ -167,6 +185,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         modoPreparo: p.modoPreparo ?? [],
         materiaisNecessarios: p.materiaisNecessarios ?? [],
         tempoPreparoHoras: p.tempoPreparoHoras ?? 0,
+        rendimento: p.rendimento && p.rendimento > 0 ? p.rendimento : 1,
       };
       if (p.id) {
         const updated = await api<Produto>(`/api/produtos/${p.id}`, {
@@ -193,7 +212,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const upsertIngrediente = useCallback(
-    async (i: Omit<Ingrediente, "id"> & { id?: string }) => {
+    async (i: IngredienteGravar) => {
       if (i.id) {
         const updated = await api<Ingrediente>(`/api/ingredientes/${i.id}`, {
           method: "PUT",
@@ -211,6 +230,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [],
   );
 
+  const registarCompra = useCallback(async (id: string, quantidade: number, preco: number) => {
+    const updated = await api<Ingrediente>(`/api/ingredientes/${id}/compra`, {
+      method: "POST",
+      body: JSON.stringify({ quantidade, preco }),
+    });
+    setIngredientes((prev) => prev.map((x) => (x.id === id ? updated : x)));
+  }, []);
+
   const removeIngrediente = useCallback(async (id: string) => {
     await api(`/api/ingredientes/${id}`, { method: "DELETE" });
     setIngredientes((prev) => prev.filter((x) => x.id !== id));
@@ -218,7 +245,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const upsertPedido = useCallback(
     async (
-      p: Omit<Pedido, "id" | "criadoEm"> & { id?: string; criadoEm?: string },
+      p: Omit<Pedido, "id" | "criadoEm" | "pago"> & { id?: string; criadoEm?: string; pago?: number },
     ) => {
       const body = {
         clienteId: p.clienteId,
@@ -227,6 +254,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         hora: p.hora,
         valor: p.valor,
         pago: p.pago,
+        dataPagamento: hoje(),
         estado: p.estado,
         estoqueConsumido: p.estoqueConsumido,
       };
@@ -245,8 +273,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         });
         setPedidos((prev) => [...prev, mapPedido(created)]);
       }
+      await recarregarCaixa();
     },
-    [],
+    [recarregarCaixa],
   );
 
   const removePedido = useCallback(async (id: string) => {
@@ -258,7 +287,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     async (pedidoId: string, estado: Pedido["estado"]) => {
       const pedido = pedidos.find((p) => p.id === pedidoId);
       if (!pedido) return;
-      await upsertPedido({ ...pedido, estado });
+      await upsertPedido({ ...pedido, pago: undefined, estado });
     },
     [pedidos, upsertPedido],
   );
@@ -312,6 +341,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         valor: c.valor,
         vencimento: c.vencimento,
         paga: c.paga,
+        dataPagamento: hoje(),
         recorrente: Boolean(c.recorrente),
       };
       if (c.id) {
@@ -334,8 +364,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           { ...created, recorrente: Boolean(created.recorrente) },
         ]);
       }
+      await recarregarCaixa();
+      // Pagar uma conta recorrente cria no servidor a do mês seguinte.
+      if (c.paga && c.recorrente) {
+        const todas = await api<ContaPagar[]>("/api/contas-pagar").catch(() => null);
+        if (todas) setContasPagar(todas);
+      }
     },
-    [],
+    [recarregarCaixa],
   );
 
   const removeContaPagar = useCallback(async (id: string) => {
@@ -438,12 +474,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       valorHora,
       taxaCustoIndireto,
       plano,
+      acessos,
       upsertCliente,
       removeCliente,
       upsertProduto,
       removeProduto,
       upsertIngrediente,
       removeIngrediente,
+      registarCompra,
       upsertPedido,
       removePedido,
       atualizarEstado,
@@ -476,12 +514,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       valorHora,
       taxaCustoIndireto,
       plano,
+      acessos,
       upsertCliente,
       removeCliente,
       upsertProduto,
       removeProduto,
       upsertIngrediente,
       removeIngrediente,
+      registarCompra,
       upsertPedido,
       removePedido,
       atualizarEstado,

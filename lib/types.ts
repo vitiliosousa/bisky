@@ -1,6 +1,5 @@
 export type PlanoFeatures = {
   nome: string;
-  maxUtilizadores: number | null;
   temContasFinanceiras: boolean;
   temRelatoriosAvancados: boolean;
   temExportacao: boolean;
@@ -56,6 +55,8 @@ export interface Produto {
   materiaisNecessarios?: ItemMaterial[];
   /** Tempo total de preparo, em horas — usado para calcular o custo de mão de obra. */
   tempoPreparoHoras?: number;
+  /** Unidades que a receita rende (receita e mão de obra são do lote). Por omissão 1. */
+  rendimento?: number;
 }
 
 export interface ItemPedido {
@@ -63,6 +64,8 @@ export interface ItemPedido {
   quantidade: number;
   /** Receita ajustada só para este pedido (ex.: mais chocolate, menos açúcar). */
   receitaAjustada?: ItemReceita[];
+  /** Custo de produção de 1 unidade no momento do pedido (histórico, não muda com os preços). */
+  custoUnitario?: number;
 }
 
 export interface Pedido {

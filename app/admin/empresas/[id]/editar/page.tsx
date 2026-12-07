@@ -155,10 +155,6 @@ export default function EditarEmpresaPage({ params }: { params: Promise<{ id: st
                       {mzn(plano.preco)}/mês
                     </span>
                   </div>
-                  <span className="mt-0.5 text-xs text-muted">
-                    {plano.maxUtilizadores ? `${plano.maxUtilizadores} util.` : "Ilimitados"} ·{" "}
-                    {plano.maxPedidos ? `${plano.maxPedidos} pedidos` : "Pedidos ilimitados"}
-                  </span>
                 </button>
               ))}
             </div>

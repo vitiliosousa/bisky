@@ -1,5 +1,6 @@
 "use client";
 
+import { hoje } from "@/lib/format";
 import { clearAuth, fetchMe, profileFromUser } from "@/lib/auth";
 import type { PerfilUtilizador } from "@/lib/profile";
 import { useStore } from "@/lib/store";
@@ -49,7 +50,7 @@ export default function PerfilPage() {
 
   const stats = useMemo(() => {
     const ativos = pedidos.filter((p) => p.estado !== "cancelado");
-    const mes = new Date().toISOString().slice(0, 7);
+    const mes = hoje().slice(0, 7);
     const pedidosMes = ativos.filter((p) => p.dataEntrega.startsWith(mes)).length;
     return {
       pedidos: ativos.length,
