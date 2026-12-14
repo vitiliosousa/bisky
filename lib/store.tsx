@@ -24,6 +24,7 @@ import type {
   Pedido,
   Perda,
   PlanoFeatures,
+  Precificacao,
   Produto,
 } from "./types";
 
@@ -46,14 +47,13 @@ type Store = {
   perdas: Perda[];
   materiais: Material[];
   gastoExtra: Record<string, { pedidos: number; gasto: number }>;
-  /** MZN por hora de trabalho, configurado no perfil — usado no custo de mão de obra. */
-  valorHora: number;
-  /** % de custos indirectos (luz, água, gás…) configurada no perfil. */
-  taxaCustoIndireto: number;
   /** Plano da empresa e funcionalidades disponíveis (já considera acesso total durante o trial). */
   plano: PlanoFeatures | null;
   /** Telas a que o utilizador tem acesso. */
   acessos: string[];
+  /** Dados da calculadora de preço; null para quem não gere produtos. */
+  precificacao: Precificacao | null;
+  guardarPrecificacao: (p: Precificacao) => Promise<void>;
   upsertCliente: (c: Omit<Cliente, "id"> & { id?: string }) => Promise<Cliente>;
   removeCliente: (id: string) => Promise<void>;
   upsertProduto: (p: Omit<Produto, "id"> & { id?: string }) => Promise<void>;
@@ -97,10 +97,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [perdas, setPerdas] = useState<Perda[]>([]);
   const [materiais, setMateriais] = useState<Material[]>([]);
   const [gastoExtra] = useState(emptyGasto);
-  const [valorHora, setValorHora] = useState(0);
-  const [taxaCustoIndireto, setTaxaCustoIndireto] = useState(0);
   const [plano, setPlano] = useState<PlanoFeatures | null>(null);
   const [acessos, setAcessos] = useState<string[]>([]);
+  const [precificacao, setPrecificacao] = useState<Precificacao | null>(null);
 
   const applyBootstrap = useCallback((data: BootstrapData) => {
     const mapped = mapBootstrap(data);
@@ -113,10 +112,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setEventos(mapped.eventos);
     setPerdas(mapped.perdas);
     setMateriais(mapped.materiais);
-    setValorHora(data.profile?.valorHora ?? 0);
-    setTaxaCustoIndireto(data.profile?.taxaCustoIndireto ?? 0);
     setPlano(data.plano ?? null);
     setAcessos(mapped.acessos);
+    setPrecificacao(mapped.precificacao);
   }, []);
 
   const reload = useCallback(async () => {
@@ -148,6 +146,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const recarregarCaixa = useCallback(async () => {
     const lista = await api<MovimentoCaixa[]>("/api/movimentos").catch(() => null);
     if (lista) setMovimentos(lista);
+  }, []);
+
+  const guardarPrecificacao = useCallback(async (p: Precificacao) => {
+    const guardado = await api<Precificacao>("/api/precificacao", {
+      method: "PUT",
+      body: JSON.stringify(p),
+    });
+    setPrecificacao(guardado);
   }, []);
 
   const upsertCliente = useCallback(
@@ -471,10 +477,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       perdas,
       materiais,
       gastoExtra,
-      valorHora,
-      taxaCustoIndireto,
       plano,
       acessos,
+      precificacao,
+      guardarPrecificacao,
       upsertCliente,
       removeCliente,
       upsertProduto,
@@ -511,10 +517,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       perdas,
       materiais,
       gastoExtra,
-      valorHora,
-      taxaCustoIndireto,
       plano,
       acessos,
+      precificacao,
+      guardarPrecificacao,
       upsertCliente,
       removeCliente,
       upsertProduto,

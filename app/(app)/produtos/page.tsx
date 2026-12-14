@@ -3,7 +3,7 @@
 import { Empty } from "@/components/Empty";
 import { ImportModal } from "@/components/ImportModal";
 import { Pagination } from "@/components/Pagination";
-import { custoProduto, margemLucro } from "@/lib/cost";
+import { custoProduto } from "@/lib/cost";
 import { mzn } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import { api } from "@/lib/api";
@@ -55,22 +55,16 @@ const TEMPLATE_ABAS = {
   ],
 };
 
-function MargemBadge({ margem }: { margem: number }) {
-  if (margem >= 50)
-    return (
-      <span className="rounded-full bg-mint-soft px-2 py-0.5 text-[0.7rem] font-semibold text-mint sm:px-2.5 sm:text-xs">
-        {margem.toFixed(0)}%
-      </span>
-    );
-  if (margem >= 20)
-    return (
-      <span className="rounded-full bg-caramel-soft px-2 py-0.5 text-[0.7rem] font-semibold text-caramel sm:px-2.5 sm:text-xs">
-        {margem.toFixed(0)}%
-      </span>
-    );
+/** Quanto sobra em cada unidade, depois de ingredientes e embalagem. */
+function SobraBadge({ sobra }: { sobra: number }) {
   return (
-    <span className="rounded-full bg-strawberry-soft px-2 py-0.5 text-[0.7rem] font-semibold text-strawberry sm:px-2.5 sm:text-xs">
-      {margem.toFixed(0)}%
+    <span
+      className={`shrink-0 rounded-full px-2 py-0.5 text-[0.7rem] font-semibold sm:px-2.5 sm:text-xs ${
+        sobra >= 0 ? "bg-mint-soft text-mint" : "bg-strawberry-soft text-strawberry"
+      }`}
+    >
+      {sobra >= 0 ? "+" : ""}
+      {mzn(Math.round(sobra))}
     </span>
   );
 }
@@ -79,20 +73,15 @@ function GridProdutos({
   produtos,
   ingredientes,
   materiais,
-  valorHora,
-  taxaCustoIndireto,
 }: {
   produtos: Produto[];
   ingredientes: Ingrediente[];
   materiais: Material[];
-  valorHora: number;
-  taxaCustoIndireto: number;
 }) {
   return (
     <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-3 xl:grid-cols-4 xl:gap-4">
       {produtos.map((p) => {
-        const custo = custoProduto(p, ingredientes, materiais, { valorHora, taxaCustoIndireto });
-        const margem = margemLucro(p.preco, custo);
+        const custo = custoProduto(p, ingredientes, materiais);
         return (
           <Link
             key={p.id}
@@ -114,9 +103,9 @@ function GridProdutos({
               {p.nome}
             </p>
 
-            {/* Preço + margem */}
-            <div className="mt-auto flex items-end justify-between gap-1.5">
-              <div className="min-w-0">
+            {/* Preço + o que sobra */}
+            <div className="mt-auto flex flex-col items-start gap-1.5">
+              <div className="w-full min-w-0">
                 <p className="truncate text-lg font-semibold tracking-tight text-ink sm:text-2xl">
                   {mzn(p.preco)}
                 </p>
@@ -124,7 +113,7 @@ function GridProdutos({
                   custo ≈ {mzn(Math.round(custo))}
                 </p>
               </div>
-              <MargemBadge margem={margem} />
+              <SobraBadge sobra={p.preco - custo} />
             </div>
           </Link>
         );
@@ -137,21 +126,16 @@ function ListaProdutos({
   produtos,
   ingredientes,
   materiais,
-  valorHora,
-  taxaCustoIndireto,
 }: {
   produtos: Produto[];
   ingredientes: Ingrediente[];
   materiais: Material[];
-  valorHora: number;
-  taxaCustoIndireto: number;
 }) {
   return (
     <div className="card p-2!">
       <ul className="divide-y divide-line">
         {produtos.map((p) => {
-          const custo = custoProduto(p, ingredientes, materiais, { valorHora, taxaCustoIndireto });
-          const margem = margemLucro(p.preco, custo);
+          const custo = custoProduto(p, ingredientes, materiais);
           return (
             <li key={p.id}>
               <Link
@@ -170,7 +154,7 @@ function ListaProdutos({
                   </span>
                 </span>
                 <div className="flex shrink-0 items-center gap-2.5">
-                  <MargemBadge margem={margem} />
+                  <SobraBadge sobra={p.preco - custo} />
                   <span className="hidden text-sm font-semibold text-ink sm:block">
                     {mzn(p.preco)}
                   </span>
@@ -189,7 +173,7 @@ function ListaProdutos({
 }
 
 export default function ProdutosPage() {
-  const { produtos, ingredientes, materiais, valorHora, taxaCustoIndireto, reload } = useStore();
+  const { produtos, ingredientes, materiais, reload } = useStore();
   const [busca, setBusca] = useState("");
   const [categoria, setCategoria] = useState<string | null>(null);
   const [view, setView] = useState<"grid" | "list">("grid");
@@ -373,8 +357,6 @@ export default function ProdutosPage() {
               produtos={pageItems}
               ingredientes={ingredientes}
               materiais={materiais}
-              valorHora={valorHora}
-              taxaCustoIndireto={taxaCustoIndireto}
             />
           ) : (
             <>
@@ -383,8 +365,6 @@ export default function ProdutosPage() {
                   produtos={pageItems}
                   ingredientes={ingredientes}
                   materiais={materiais}
-                  valorHora={valorHora}
-                  taxaCustoIndireto={taxaCustoIndireto}
                 />
               </div>
               <div className="hidden sm:block">
@@ -392,8 +372,6 @@ export default function ProdutosPage() {
                   produtos={pageItems}
                   ingredientes={ingredientes}
                   materiais={materiais}
-                  valorHora={valorHora}
-                  taxaCustoIndireto={taxaCustoIndireto}
                 />
               </div>
             </>

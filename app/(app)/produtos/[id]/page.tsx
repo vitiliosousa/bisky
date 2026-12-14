@@ -5,10 +5,8 @@ import { useConfirmDelete, toast } from "@/components/ui";
 import {
   custoItemMaterial,
   custoItemReceita,
-  custoProdutoDetalhado,
+  custoProduto,
   formatQty,
-  margemLucro,
-  precoSugerido,
 } from "@/lib/cost";
 import { mzn } from "@/lib/format";
 import { useStore } from "@/lib/store";
@@ -18,7 +16,7 @@ import { useParams, useRouter } from "next/navigation";
 export default function ProdutoDetalhePage() {
   const params = useParams<{ id: string }>();
   const router = useRouter();
-  const { produtos, ingredientes, materiais, valorHora, taxaCustoIndireto, removeProduto } = useStore();
+  const { produtos, ingredientes, materiais, removeProduto } = useStore();
   const { confirm, dialog } = useConfirmDelete();
 
   const produto = produtos.find((p) => p.id === params.id);
@@ -35,13 +33,7 @@ export default function ProdutoDetalhePage() {
     );
   }
 
-  const detalhe = custoProdutoDetalhado(produto, ingredientes, materiais, {
-    valorHora,
-    taxaCustoIndireto,
-  });
-  const custo = detalhe.total;
-  const margem = margemLucro(produto.preco, custo);
-  const sugerido = precoSugerido(custo);
+  const custo = custoProduto(produto, ingredientes, materiais);
   const lucro = produto.preco - custo;
   const mats = produto.materiaisNecessarios ?? [];
 
@@ -81,7 +73,7 @@ export default function ProdutoDetalhePage() {
         <DetailCardActions editHref={editHref} onDelete={apagar} />
       </div>
 
-      <div className="grid grid-cols-2 gap-2.5 sm:gap-3 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-3 sm:grid-cols-3">
         <div className="card">
           <p className="text-[0.7rem] font-medium text-muted">Preço de venda</p>
           <p className="mt-1 text-lg font-semibold tracking-tight text-ink sm:text-2xl">
@@ -94,8 +86,10 @@ export default function ProdutoDetalhePage() {
             {mzn(Math.round(custo))}
           </p>
         </div>
-        <div className="card">
-          <p className="text-[0.7rem] font-medium text-muted">Lucro</p>
+        <div className="card col-span-2 sm:col-span-1">
+          <p className="text-[0.7rem] font-medium text-muted">
+            {lucro >= 0 ? "Ficam para si" : "Abaixo do que gastou"}
+          </p>
           <p
             className={`mt-1 text-lg font-semibold tracking-tight sm:text-2xl ${
               lucro >= 0 ? "text-mint" : "text-strawberry"
@@ -104,49 +98,7 @@ export default function ProdutoDetalhePage() {
             {mzn(Math.round(lucro))}
           </p>
         </div>
-        <div className="card">
-          <p className="text-[0.7rem] font-medium text-muted">Margem</p>
-          <p className="mt-1 text-lg font-semibold tracking-tight text-ink sm:text-2xl">
-            {margem.toFixed(0)}%
-          </p>
-        </div>
       </div>
-
-      <div className="card">
-        <p className="text-[0.7rem] font-medium text-muted">
-          Preço sugerido (60%)
-        </p>
-        <p className="mt-1 text-lg font-semibold tracking-tight text-strawberry sm:text-2xl">
-          {mzn(sugerido)}
-        </p>
-      </div>
-
-      {(detalhe.maoDeObra > 0 || detalhe.indireto > 0) && (
-        <div className="card">
-          <div className="mb-3">
-            <h2 className="text-base font-semibold text-ink">Composição do custo</h2>
-            <p className="text-xs text-muted">Ingredientes, mão de obra e custos indirectos</p>
-          </div>
-          <ul className="space-y-1.5 text-sm">
-            <li className="flex items-center justify-between text-ink-soft">
-              <span>Ingredientes + insumos</span>
-              <span>{mzn(Math.round(detalhe.ingredientes + detalhe.insumos))}</span>
-            </li>
-            <li className="flex items-center justify-between text-ink-soft">
-              <span>Mão de obra{produto.tempoPreparoHoras ? ` (${produto.tempoPreparoHoras}h)` : ""}</span>
-              <span>{mzn(Math.round(detalhe.maoDeObra))}</span>
-            </li>
-            <li className="flex items-center justify-between text-ink-soft">
-              <span>Custos indiretos</span>
-              <span>{mzn(Math.round(detalhe.indireto))}</span>
-            </li>
-            <li className="flex items-center justify-between border-t border-line pt-1.5 font-semibold text-ink">
-              <span>Custo total</span>
-              <span>{mzn(Math.round(custo))}</span>
-            </li>
-          </ul>
-        </div>
-      )}
 
       <div className="grid items-start gap-4 lg:grid-cols-2">
         <div className="card">

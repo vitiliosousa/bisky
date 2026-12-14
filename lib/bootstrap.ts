@@ -8,6 +8,7 @@ import type {
   Pedido,
   Perda,
   PlanoFeatures,
+  Precificacao,
   Produto,
 } from "./types";
 import type { PerfilUtilizador } from "./profile";
@@ -35,6 +36,7 @@ export type BootstrapData = {
   gastoExtra: Record<string, { pedidos: number; gasto: number }>;
   plano: PlanoFeatures | null;
   acessos: string[];
+  precificacao?: Precificacao | null;
 };
 
 export function mapBootstrap(data: BootstrapData) {
@@ -57,6 +59,7 @@ export function mapBootstrap(data: BootstrapData) {
     gastoExtra: data.gastoExtra ?? {},
     plano: data.plano,
     acessos: data.acessos ?? [],
+    precificacao: data.precificacao ?? null,
   };
 }
 

@@ -1,7 +1,8 @@
 "use client";
 
+import { CalculadoraPreco } from "@/components/CalculadoraPreco";
 import { FormActions, toast, type FormSubmit } from "@/components/ui";
-import { custoItemMaterial, custoItemReceita, custoProdutoDetalhado, margemLucro, precoSugerido, unidadesCompativeis } from "@/lib/cost";
+import { custoItemMaterial, custoItemReceita, custoProdutoDetalhado, rendimentoDe, unidadesCompativeis } from "@/lib/cost";
 import { mzn } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import type { ItemMaterial, ItemReceita, Produto, Unidade } from "@/lib/types";
@@ -35,7 +36,7 @@ export function ProdutoForm({
   onDone: () => void;
   onCancel: () => void;
 }) {
-  const { produtos, ingredientes, materiais, valorHora, taxaCustoIndireto, upsertProduto } = useStore();
+  const { produtos, ingredientes, materiais, upsertProduto } = useStore();
   const [edit, setEdit] = useState<ProdutoDraft>(initial);
   const [buscaIng, setBuscaIng] = useState("");
   const [dropOpen, setDropOpen] = useState(false);
@@ -52,27 +53,17 @@ export function ProdutoForm({
 
   const stats = useMemo(() => {
     const detalhe = custoProdutoDetalhado(
-      { ...edit, id: edit.id ?? "", preco: Number(edit.preco) || 0 } as Produto,
+      { ...edit, id: edit.id ?? "" } as Produto,
       ingredientes,
       materiais,
-      { valorHora, taxaCustoIndireto },
     );
-    const custo = detalhe.total;
-    const preco = Number(edit.preco) || 0;
-    const lucro = preco - custo;
-    const margem = margemLucro(preco, custo);
-    const sugerido = precoSugerido(custo);
-    return { ...detalhe, custo, lucro, margem, sugerido };
+    return { custo: detalhe.total };
   }, [
     edit.receita,
     edit.materiaisNecessarios,
-    edit.tempoPreparoHoras,
     edit.rendimento,
-    edit.preco,
     ingredientes,
     materiais,
-    valorHora,
-    taxaCustoIndireto,
   ]);
 
   const disponiveis = useMemo(
@@ -202,18 +193,6 @@ export function ProdutoForm({
             />
           </label>
           <label className="lbl">
-            Tempo de preparo (h)
-            <input
-              type="number"
-              min={0}
-              step="any"
-              placeholder="Ex.: 2"
-              className="field"
-              value={edit.tempoPreparoHoras || ""}
-              onChange={(e) => setEdit({ ...edit, tempoPreparoHoras: Number(e.target.value) })}
-            />
-          </label>
-          <label className="lbl">
             Rendimento (unidades)
             <input
               type="number"
@@ -225,7 +204,7 @@ export function ProdutoForm({
               onChange={(e) => setEdit({ ...edit, rendimento: Number(e.target.value) || 1 })}
             />
             <span className="mt-1 block text-[0.65rem] text-muted">
-              Quantas unidades a receita rende. Receita e tempo de preparo são do lote; o preço e o custo são por unidade.
+              Quantas unidades a receita rende. A receita é do lote; o preço e o custo são por unidade.
             </span>
           </label>
         </div>
@@ -495,80 +474,36 @@ export function ProdutoForm({
         </div>
       )}
 
-      {/* ── Estatísticas em tempo real ─────────────────────── */}
-      {(stats.custo > 0 || Number(edit.preco) > 0) && (
-        <div className="card">
-          <div className="mb-4">
-            <h2 className="text-base font-semibold text-ink">Análise financeira</h2>
-            <p className="text-xs text-muted">Actualiza em tempo real conforme preenche</p>
-          </div>
-
-          {(stats.maoDeObra > 0 || stats.indireto > 0) && (
-            <ul className="mb-4 space-y-1.5 border-b border-line pb-4 text-sm">
-              <li className="flex items-center justify-between text-ink-soft">
-                <span>Ingredientes + insumos</span>
-                <span>{mzn(Math.round(stats.ingredientes + stats.insumos))}</span>
-              </li>
-              <li className="flex items-center justify-between text-ink-soft">
-                <span>Mão de obra{edit.tempoPreparoHoras ? ` (${edit.tempoPreparoHoras}h)` : ""}</span>
-                <span>{mzn(Math.round(stats.maoDeObra))}</span>
-              </li>
-              <li className="flex items-center justify-between text-ink-soft">
-                <span>Custos indiretos</span>
-                <span>{mzn(Math.round(stats.indireto))}</span>
-              </li>
-              <li className="flex items-center justify-between pt-1 font-semibold text-ink">
-                <span>Custo total</span>
-                <span>{mzn(Math.round(stats.custo))}</span>
-              </li>
-            </ul>
+      {/* ── Custo e preço ──────────────────────────────────── */}
+      <div className="card">
+        <ul className="space-y-1.5 text-sm">
+          <li className="flex justify-between gap-3 text-ink-soft">
+            <span>Ingredientes e embalagem</span>
+            <span>{mzn(Math.round(stats.custo))}</span>
+          </li>
+          <li className="flex justify-between gap-3 text-ink-soft">
+            <span>Preço de venda</span>
+            <span>{mzn(Number(edit.preco) || 0)}</span>
+          </li>
+          {Number(edit.preco) > 0 && (
+            <li
+              className={`flex justify-between gap-3 border-t border-line pt-1.5 text-base font-semibold ${
+                Number(edit.preco) >= stats.custo ? "text-mint" : "text-strawberry"
+              }`}
+            >
+              <span>{Number(edit.preco) >= stats.custo ? "Ficam para si" : "Está a vender abaixo do que gastou"}</span>
+              <span>{mzn(Math.round(Number(edit.preco) - stats.custo))}</span>
+            </li>
           )}
-
-          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3">
-            <div className="rounded-2xl bg-[#f4f5f7] p-3">
-              <p className="text-[0.7rem] font-medium text-muted">Custo de produção</p>
-              <p className="mt-1 text-base font-semibold text-ink">
-                {mzn(Math.round(stats.custo))}
-              </p>
-            </div>
-            <div className="rounded-2xl bg-[#f4f5f7] p-3">
-              <p className="text-[0.7rem] font-medium text-muted">Lucro por unidade</p>
-              <p className={`mt-1 text-base font-semibold ${stats.lucro >= 0 ? "text-mint" : "text-strawberry"}`}>
-                {mzn(Math.round(stats.lucro))}
-              </p>
-            </div>
-            <div className="rounded-2xl bg-[#f4f5f7] p-3">
-              <p className="text-[0.7rem] font-medium text-muted">Margem de lucro</p>
-              <p className={`mt-1 text-base font-semibold ${stats.margem >= 50 ? "text-mint" : stats.margem >= 20 ? "text-caramel" : "text-strawberry"}`}>
-                {stats.margem > 0 ? `${Math.round(stats.margem)}%` : "—"}
-              </p>
-            </div>
-            <div className="rounded-2xl bg-[#f4f5f7] p-3">
-              <p className="text-[0.7rem] font-medium text-muted">Preço sugerido</p>
-              <p className="mt-1 text-base font-semibold text-blueberry">
-                {stats.custo > 0 ? mzn(stats.sugerido) : "—"}
-              </p>
-            </div>
-          </div>
-          {stats.custo > 0 && Number(edit.preco) > 0 && (
-            <div className="mt-3">
-              <div className="mb-1 flex items-baseline justify-between text-xs text-muted">
-                <span>Custo</span>
-                <span>Preço de venda</span>
-              </div>
-              <div className="relative h-2 overflow-hidden rounded-full bg-[#ececee]">
-                <div
-                  className="absolute left-0 h-full rounded-full bg-strawberry"
-                  style={{ width: `${Math.min(100, (stats.custo / Number(edit.preco)) * 100)}%` }}
-                />
-              </div>
-              <p className="mt-1.5 text-[0.7rem] text-muted">
-                {Math.round((stats.custo / Number(edit.preco)) * 100)}% do preço vai para custos
-              </p>
-            </div>
-          )}
-        </div>
-      )}
+        </ul>
+        <CalculadoraPreco
+          custo={stats.custo}
+          rendimento={rendimentoDe(edit)}
+          horas={edit.tempoPreparoHoras ?? 0}
+          onHoras={(tempoPreparoHoras) => setEdit((atual) => ({ ...atual, tempoPreparoHoras }))}
+          onUsar={(preco) => setEdit((atual) => ({ ...atual, preco }))}
+        />
+      </div>
 
       <FormActions onCancel={onCancel} loading={loading} />
     </form>

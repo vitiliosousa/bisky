@@ -26,7 +26,7 @@ const CALCULADORAS = [
     color: "bg-mint-soft text-mint",
     nome: "Preço de venda",
     descricao:
-      "Com base no custo do produto, calcula o preço de venda ideal para atingir a margem de lucro que queres.",
+      "Veja quanto fica para si com o preço que quer cobrar, ou peça ajuda para chegar a um preço.",
   },
   {
     href: "/calculadora/ponto-de-equilibrio",
@@ -34,7 +34,7 @@ const CALCULADORAS = [
     color: "bg-caramel-soft text-caramel",
     nome: "Ponto de equilíbrio",
     descricao:
-      "Quantas unidades precisas de vender por mês para cobrir os custos fixos e não ter prejuízo?",
+      "Quantas unidades precisa de vender por mês para pagar as despesas e não ter prejuízo?",
   },
 ];
 

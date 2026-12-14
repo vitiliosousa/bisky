@@ -220,21 +220,6 @@ export default function CustoPorUnidadePage() {
             </div>
           </div>
 
-          {custoPorUnidade !== null && (
-            <div className="card bg-mint-soft/40">
-              <p className="text-xs leading-relaxed text-ink">
-                Cada unidade custa{" "}
-                <span className="font-semibold text-mint">
-                  {mzn(Math.round(custoPorUnidade))}
-                </span>{" "}
-                a produzir. Para ter 60% de margem, vende por{" "}
-                <span className="font-semibold text-mint">
-                  {mzn(Math.round(custoPorUnidade / 0.4))}
-                </span>
-                .
-              </p>
-            </div>
-          )}
         </div>
       </div>
     </div>

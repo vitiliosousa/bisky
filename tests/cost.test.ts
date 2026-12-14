@@ -4,10 +4,10 @@ import {
   custoProduto,
   custoProdutoDetalhado,
   custoUnitarioItemPedido,
-  margemLucro,
   paraUnidadeIngrediente,
-  precoSugerido,
   unidadesCompativeis,
+  calcularPreco,
+  custoPorHora,
 } from "../lib/cost";
 import type { Ingrediente, Pedido, Produto } from "../lib/types";
 
@@ -65,31 +65,25 @@ describe("custoProduto", () => {
     expect(custoProduto(p, [], materiais)).toBe(30);
   });
 
-  it("mão de obra = horas × valor da hora; indiretos = % do custo directo", () => {
+  it("o custo é só ingredientes + insumos, mesmo com tempo de preparo guardado", () => {
     const p = produto({
       tempoPreparoHoras: 2,
       receita: [{ ingredienteId: "farinha", quantidade: 500, unidade: "g" }], // 40
     });
-    const d = custoProdutoDetalhado(p, ingredientes, [], { valorHora: 50, taxaCustoIndireto: 10 });
-    expect(d.ingredientes).toBeCloseTo(40);
-    expect(d.maoDeObra).toBe(100);
-    expect(d.indireto).toBeCloseTo(14); // 10% de 140
-    expect(d.total).toBeCloseTo(154);
+    expect(custoProdutoDetalhado(p, ingredientes)).toEqual({ ingredientes: 40, insumos: 0, total: 40 });
   });
 
-  it("rendimento divide ingredientes e mão de obra, mas não os materiais", () => {
+  it("rendimento divide os ingredientes, mas não os materiais", () => {
     const p = produto({
       rendimento: 10,
-      tempoPreparoHoras: 2,
       receita: [{ ingredienteId: "farinha", quantidade: 500, unidade: "g" }],
       materiaisNecessarios: [{ materialId: "caixa", quantidade: 1 }],
     });
     const materiais = [{ id: "caixa", nome: "Caixa", precoUnitario: 15, quantidade: 10 }] as never;
-    const d = custoProdutoDetalhado(p, ingredientes, materiais, { valorHora: 50 });
+    const d = custoProdutoDetalhado(p, ingredientes, materiais);
     expect(d.ingredientes).toBeCloseTo(4); // 40 ÷ 10
-    expect(d.maoDeObra).toBe(10); // 100 ÷ 10
     expect(d.insumos).toBe(15); // por unidade
-    expect(d.total).toBeCloseTo(29);
+    expect(d.total).toBeCloseTo(19);
   });
 
   it("rendimento em falta ou inválido conta como 1", () => {
@@ -108,7 +102,7 @@ describe("custo do item do pedido", () => {
   });
 
   it("usa a receita do produto quando não há ajuste", () => {
-    expect(custoUnitarioItemPedido({ produtoId: "p" }, [p], ingredientes, [], { valorHora: 50 })).toBe(14);
+    expect(custoUnitarioItemPedido({ produtoId: "p" }, [p], ingredientes, [])).toBe(4);
   });
 
   it("usa a receita ajustada quando existe", () => {
@@ -117,9 +111,8 @@ describe("custo do item do pedido", () => {
       [p],
       ingredientes,
       [],
-      { valorHora: 50 },
     );
-    expect(c).toBe(18); // 80 ÷ 10 + 10
+    expect(c).toBe(8); // 80 ÷ 10
   });
 
   it("produto desconhecido não tem custo", () => {
@@ -127,17 +120,23 @@ describe("custo do item do pedido", () => {
   });
 });
 
-describe("preço e margem", () => {
-  it("preço sugerido: margem de 60% arredondada para cima ao múltiplo de 50", () => {
-    expect(precoSugerido(17)).toBe(50); // 42,5 → 50
-    expect(precoSugerido(100)).toBe(250); // 250
-    expect(precoSugerido(101)).toBe(300); // 252,5 → 300
+describe("calculadora de preço", () => {
+  const mes = { ganhoMensal: 12000, despesasMensais: 4000, horasMensais: 160 };
+
+  it("o custo de uma hora junta o ganho e as despesas", () => {
+    expect(custoPorHora(mes)).toBe(100);
+    expect(custoPorHora({ ...mes, horasMensais: 0 })).toBeNull();
   });
 
-  it("margem de lucro", () => {
-    expect(margemLucro(100, 60)).toBe(40);
-    expect(margemLucro(0, 10)).toBe(0);
-    expect(margemLucro(50, 60)).toBeLessThan(0);
+  it("soma ingredientes, trabalho e lucro", () => {
+    expect(calcularPreco({ custo: 200, horas: 2, rendimento: 1, porHora: 100, lucroPercent: 20 }))
+      .toEqual({ trabalho: 200, lucro: 80, preco: 480 });
+  });
+
+  it("divide o tempo pelas unidades da receita e arredonda para cima", () => {
+    const r = calcularPreco({ custo: 10.3, horas: 1.5, rendimento: 12, porHora: 100, lucroPercent: 0 });
+    expect(r.trabalho).toBeCloseTo(12.5);
+    expect(r.preco).toBe(23);
   });
 });
 

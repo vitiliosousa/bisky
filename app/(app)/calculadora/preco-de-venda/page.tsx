@@ -1,20 +1,19 @@
 "use client";
 
-import { ArrowLeft, TrendingUp } from "lucide-react";
+import { CalculadoraPreco } from "@/components/CalculadoraPreco";
+import { mzn } from "@/lib/format";
+import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { mzn } from "@/lib/format";
 
 export default function PrecoDeVendaPage() {
   const [custo, setCusto] = useState("");
-  const [margem, setMargem] = useState("60");
+  const [preco, setPreco] = useState("");
+  const [horas, setHoras] = useState(0);
 
   const custoNum = parseFloat(custo) || 0;
-  const margemNum = parseFloat(margem) || 0;
-  const precoVenda = margemNum < 100 && custoNum > 0 ? custoNum / (1 - margemNum / 100) : null;
-  const lucroUnidade = precoVenda !== null ? precoVenda - custoNum : null;
-
-  const SUGESTOES = [30, 40, 50, 60, 70];
+  const precoNum = parseFloat(preco) || 0;
+  const sobra = precoNum - custoNum;
 
   return (
     <div className="animate-in space-y-4 sm:space-y-5">
@@ -26,133 +25,58 @@ export default function PrecoDeVendaPage() {
         Calculadora
       </Link>
 
-      <div className="grid gap-4 lg:grid-cols-[1fr_340px]">
-        <div className="card space-y-5">
-          <div>
-            <h2 className="text-sm font-semibold text-ink">Dados do produto</h2>
-            <p className="mt-0.5 text-xs text-muted">
-              Insere o custo de produção por unidade e a margem de lucro desejada
-            </p>
+      <div className="card mx-auto max-w-xl space-y-4">
+        <label className="lbl">
+          Quanto gasta em ingredientes e embalagem por unidade? (MZN)
+          <input
+            type="number"
+            min={0}
+            step="any"
+            className="field"
+            placeholder="Ex.: 200"
+            value={custo}
+            onChange={(e) => setCusto(e.target.value)}
+          />
+          <span className="mt-1 block text-xs text-muted">
+            Não sabe? Use{" "}
+            <Link href="/calculadora/custo-por-unidade" className="font-medium text-strawberry hover:underline">
+              Custo por unidade
+            </Link>
+            .
+          </span>
+        </label>
+        <label className="lbl">
+          Preço de venda (MZN)
+          <input
+            type="number"
+            min={0}
+            step="any"
+            className="field"
+            placeholder="Ex.: 600"
+            value={preco}
+            onChange={(e) => setPreco(e.target.value)}
+          />
+        </label>
+
+        {custoNum > 0 && precoNum > 0 && (
+          <div
+            className={`flex justify-between gap-3 border-t border-line pt-3 text-base font-semibold ${
+              sobra >= 0 ? "text-mint" : "text-strawberry"
+            }`}
+          >
+            <span>{sobra >= 0 ? "Ficam para si" : "Está a vender abaixo do que gastou"}</span>
+            <span>{mzn(Math.round(sobra))}</span>
           </div>
+        )}
 
-          <div className="space-y-4">
-            <div>
-              <label className="mb-1.5 block text-sm font-medium text-ink">
-                Custo por unidade (MT)
-              </label>
-              <input
-                type="number"
-                placeholder="ex: 120"
-                min="0"
-                value={custo}
-                onChange={(e) => setCusto(e.target.value)}
-                className="h-11 w-full rounded-xl border border-line bg-[#f8f8f9] px-3 text-sm text-ink placeholder:text-muted/50 outline-none transition focus:border-mint focus:bg-white"
-              />
-              <p className="mt-1 text-xs text-muted">
-                Não sabes o custo? Usa a calculadora{" "}
-                <Link href="/calculadoras/custo-por-unidade" className="font-medium text-mint hover:underline">
-                  Custo por unidade
-                </Link>
-                .
-              </p>
-            </div>
-
-            <div>
-              <label className="mb-1.5 block text-sm font-medium text-ink">
-                Margem de lucro desejada (%)
-              </label>
-              <input
-                type="number"
-                placeholder="ex: 60"
-                min="1"
-                max="99"
-                value={margem}
-                onChange={(e) => setMargem(e.target.value)}
-                className="h-11 w-full rounded-xl border border-line bg-[#f8f8f9] px-3 text-sm text-ink placeholder:text-muted/50 outline-none transition focus:border-mint focus:bg-white"
-              />
-              <div className="mt-2 flex flex-wrap gap-2">
-                {SUGESTOES.map((s) => (
-                  <button
-                    key={s}
-                    type="button"
-                    onClick={() => setMargem(String(s))}
-                    className={`rounded-full px-3 py-1 text-xs font-medium transition ${
-                      margem === String(s)
-                        ? "bg-mint text-white"
-                        : "bg-[#f4f5f7] text-muted hover:bg-mint-soft hover:text-mint"
-                    }`}
-                  >
-                    {s}%
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="space-y-3">
-          <div className={`card space-y-4 ${precoVenda !== null ? "ring-2 ring-mint/25" : ""}`}>
-            <div className="flex items-center gap-2">
-              <span className="flex size-8 items-center justify-center rounded-full bg-mint-soft text-mint">
-                <TrendingUp className="size-4" strokeWidth={1.75} />
-              </span>
-              <h2 className="text-sm font-semibold text-ink">Resultado</h2>
-            </div>
-
-            <div className="space-y-2.5">
-              <div className="flex items-center justify-between">
-                <span className="text-xs text-muted">Custo por unidade</span>
-                <span className="text-sm font-semibold text-ink">
-                  {custoNum > 0 ? mzn(custoNum) : "—"}
-                </span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-xs text-muted">Margem desejada</span>
-                <span className="text-sm font-semibold text-ink">
-                  {margemNum > 0 ? `${margemNum}%` : "—"}
-                </span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-xs text-muted">Lucro por unidade</span>
-                <span className="text-sm font-semibold text-mint">
-                  {lucroUnidade !== null ? mzn(Math.round(lucroUnidade)) : "—"}
-                </span>
-              </div>
-              <div className="border-t border-line pt-2.5">
-                <div className="flex items-end justify-between">
-                  <span className="text-sm font-semibold text-ink">Preço de venda</span>
-                  {precoVenda !== null ? (
-                    <span className="text-2xl font-semibold tracking-tight text-mint">
-                      {mzn(Math.round(precoVenda))}
-                    </span>
-                  ) : (
-                    <span className="text-sm text-muted">—</span>
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {precoVenda !== null && custoNum > 0 && (
-            <div className="card space-y-2">
-              <p className="text-xs font-medium text-ink">Comparação de margens</p>
-              {[30, 40, 50, 60, 70].map((m) => {
-                const p = Math.round(custoNum / (1 - m / 100));
-                const ativo = m === margemNum;
-                return (
-                  <div key={m} className="flex items-center justify-between gap-2">
-                    <span className={`text-xs ${ativo ? "font-semibold text-mint" : "text-muted"}`}>
-                      {m}% margem
-                    </span>
-                    <span className={`text-sm font-semibold ${ativo ? "text-mint" : "text-ink"}`}>
-                      {mzn(p)}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
+        <CalculadoraPreco
+          custo={custoNum}
+          rendimento={1}
+          horas={horas}
+          onHoras={setHoras}
+          onUsar={(valor) => setPreco(String(valor))}
+          aviso="Preço preenchido."
+        />
       </div>
     </div>
   );

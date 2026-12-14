@@ -38,18 +38,13 @@ export function PedidoForm({
     produtos,
     ingredientes,
     materiais,
-    valorHora,
-    taxaCustoIndireto,
     upsertPedido,
     upsertCliente,
   } = useStore();
 
   /** Custo de 1 unidade de um item agora — guardado no pedido como histórico. */
   function custoDoItem(item: ItemPedido) {
-    return custoUnitarioItemPedido(item, produtos, ingredientes, materiais, {
-      valorHora,
-      taxaCustoIndireto,
-    });
+    return custoUnitarioItemPedido(item, produtos, ingredientes, materiais);
   }
   const [edit, setEdit] = useState<PedidoDraft>(initial);
 

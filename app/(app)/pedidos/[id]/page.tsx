@@ -162,10 +162,9 @@ export default function PedidoDetalhePage() {
               <span className="font-semibold text-ink">{mzn(Math.round(custo))}</span>
             </div>
             <div className="mt-1.5 flex items-center justify-between text-sm">
-              <span className="text-muted">Margem</span>
+              <span className="text-muted">{lucro >= 0 ? "Fica para si" : "Abaixo do que gastou"}</span>
               <span className={`font-semibold ${lucro >= 0 ? "text-mint" : "text-strawberry"}`}>
                 {mzn(Math.round(lucro))}
-                {pedido.valor > 0 ? ` · ${Math.round((lucro / pedido.valor) * 100)}%` : ""}
               </span>
             </div>
           </div>

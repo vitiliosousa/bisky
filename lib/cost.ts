@@ -4,6 +4,7 @@ import type {
   ItemReceita,
   Material,
   Pedido,
+  Precificacao,
   Produto,
   Unidade,
 } from "./types";
@@ -70,27 +71,18 @@ export function custoItemMaterial(
   return item.quantidade * mat.precoUnitario;
 }
 
-/** Mão de obra = valor da hora (conta) × tempo de preparo (produto). */
-export function custoMaoDeObra(tempoPreparoHoras: number, valorHora: number): number {
-  return tempoPreparoHoras * valorHora;
-}
-
-/** Custos indiretos = % (conta) sobre o custo directo (ingredientes + insumos + mão de obra). */
-export function custoIndireto(custoDireto: number, taxaCustoIndireto: number): number {
-  return custoDireto * (taxaCustoIndireto / 100);
-}
-
+/**
+ * O custo de um produto é só ingredientes + insumos. A mão de obra e os custos
+ * indirectos ficaram de fora até se decidir como os apresentar; os dados
+ * (tempo de preparo, valor/hora, taxa) continuam guardados na base de dados.
+ */
 export type CustoProdutoDetalhado = {
   ingredientes: number;
   insumos: number;
-  maoDeObra: number;
-  indireto: number;
   total: number;
 };
 
 export type OpcoesCusteio = {
-  valorHora?: number;
-  taxaCustoIndireto?: number;
   /** Receita a usar em vez da do produto (ex.: receita ajustada de um pedido). */
   receita?: ItemReceita[];
 };
@@ -99,9 +91,9 @@ export function custoProdutoDetalhado(
   produto: Produto,
   ingredientes: Ingrediente[],
   materiais: Material[] = [],
-  { valorHora = 0, taxaCustoIndireto = 0, receita }: OpcoesCusteio = {},
+  { receita }: OpcoesCusteio = {},
 ): CustoProdutoDetalhado {
-  // Receita e mão de obra são do lote inteiro; o custo devolvido é de 1 unidade.
+  // A receita é do lote inteiro; o custo devolvido é de 1 unidade.
   // Materiais (embalagem, decoração) já são por unidade vendida.
   const rend = rendimentoDe(produto);
   const custoIng =
@@ -113,15 +105,10 @@ export function custoProdutoDetalhado(
     (sum, item) => sum + custoItemMaterial(item, materiais),
     0,
   );
-  const maoDeObra = custoMaoDeObra(produto.tempoPreparoHoras ?? 0, valorHora) / rend;
-  const custoDireto = custoIng + custoMat + maoDeObra;
-  const indireto = custoIndireto(custoDireto, taxaCustoIndireto);
   return {
     ingredientes: custoIng,
     insumos: custoMat,
-    maoDeObra,
-    indireto,
-    total: custoDireto + indireto,
+    total: custoIng + custoMat,
   };
 }
 
@@ -140,24 +127,43 @@ export function custoUnitarioItemPedido(
   produtos: Produto[],
   ingredientes: Ingrediente[],
   materiais: Material[],
-  opcoes: OpcoesCusteio = {},
 ): number | undefined {
   const produto = produtos.find((p) => p.id === item.produtoId);
   if (!produto) return undefined;
   const total = custoProdutoDetalhado(produto, ingredientes, materiais, {
-    ...opcoes,
     receita: item.receitaAjustada,
   }).total;
   return Math.round(total * 100) / 100;
 }
 
-export function precoSugerido(custo: number, margem = 0.6): number {
-  return Math.ceil(custo / (1 - margem) / 50) * 50;
+/** Quanto custa 1 hora (ganho pretendido + despesas), ou null se faltam dados. */
+export function custoPorHora(p: Precificacao): number | null {
+  if (!(p.horasMensais > 0)) return null;
+  return (p.ganhoMensal + p.despesasMensais) / p.horasMensais;
 }
 
-export function margemLucro(preco: number, custo: number): number {
-  if (preco <= 0) return 0;
-  return ((preco - custo) / preco) * 100;
+/**
+ * Preço de 1 unidade na calculadora opcional. As horas são da receita inteira;
+ * o custo (ingredientes e embalagem) já é por unidade. Arredonda para cima ao metical.
+ */
+export function calcularPreco({
+  custo,
+  horas,
+  rendimento,
+  porHora,
+  lucroPercent,
+}: {
+  custo: number;
+  horas: number;
+  rendimento: number;
+  porHora: number;
+  lucroPercent: number;
+}) {
+  const trabalho = (horas * porHora) / (rendimento > 0 ? rendimento : 1);
+  const base = custo + trabalho;
+  // Arredonda primeiro aos cêntimos para 480,0000001 não subir para 481.
+  const preco = Math.ceil(Math.round(base * (100 + lucroPercent)) / 100);
+  return { trabalho, lucro: preco - base, preco };
 }
 
 export type ConsumoLinha = {

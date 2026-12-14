@@ -160,7 +160,7 @@ function getPageInfo(pathname: string) {
     return { title: "Escalar receita", subtitle: "Ajusta os ingredientes para qualquer quantidade" };
   }
   if (pathname === "/calculadora/preco-de-venda") {
-    return { title: "Preço de venda", subtitle: "Calcula o preço ideal com base na margem" };
+    return { title: "Preço de venda", subtitle: "Veja quanto fica para si em cada unidade" };
   }
   if (pathname === "/calculadora/ponto-de-equilibrio") {
     return { title: "Ponto de equilíbrio", subtitle: "Quantas unidades precisas vender por mês" };

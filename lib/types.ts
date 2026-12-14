@@ -1,3 +1,10 @@
+/** Dados mensais da confeitaria usados pela calculadora de preço (0 = por preencher). */
+export type Precificacao = {
+  ganhoMensal: number;
+  despesasMensais: number;
+  horasMensais: number;
+};
+
 export type PlanoFeatures = {
   nome: string;
   temContasFinanceiras: boolean;
@@ -53,9 +60,9 @@ export interface Produto {
   receita: ItemReceita[];
   modoPreparo?: string[];
   materiaisNecessarios?: ItemMaterial[];
-  /** Tempo total de preparo, em horas — usado para calcular o custo de mão de obra. */
+  /** Tempo de preparo, em horas. Guardado, mas sem uso nos cálculos por agora. */
   tempoPreparoHoras?: number;
-  /** Unidades que a receita rende (receita e mão de obra são do lote). Por omissão 1. */
+  /** Unidades que a receita rende (a receita é do lote). Por omissão 1. */
   rendimento?: number;
 }
 

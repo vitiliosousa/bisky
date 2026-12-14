@@ -51,9 +51,9 @@ export default function PontoDeEquilibrioPage() {
           {/* Custos fixos */}
           <div className="card space-y-4">
             <div>
-              <h2 className="text-sm font-semibold text-ink">Custos fixos mensais</h2>
+              <h2 className="text-sm font-semibold text-ink">Despesas do mês</h2>
               <p className="mt-0.5 text-xs text-muted">
-                Despesas que pagas todos os meses independente do que vendes
+                O que paga todos os meses, venda muito ou pouco
               </p>
             </div>
 
@@ -99,12 +99,12 @@ export default function PontoDeEquilibrioPage() {
               className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium text-caramel transition hover:bg-caramel-soft"
             >
               <Plus className="size-4" strokeWidth={2} />
-              Adicionar custo
+              Adicionar despesa
             </button>
 
             {totalFixo > 0 && (
               <div className="flex items-center justify-between border-t border-line pt-3">
-                <span className="text-sm font-medium text-muted">Total fixo mensal</span>
+                <span className="text-sm font-medium text-muted">Total por mês</span>
                 <span className="text-base font-semibold text-ink">{mzn(totalFixo)}</span>
               </div>
             )}
@@ -129,7 +129,7 @@ export default function PontoDeEquilibrioPage() {
               </div>
               <div>
                 <label className="mb-1.5 block text-xs text-muted">
-                  Custo de produção por unidade (MT)
+                  Ingredientes e embalagem por unidade (MT)
                 </label>
                 <input
                   type="number"
@@ -143,7 +143,7 @@ export default function PontoDeEquilibrioPage() {
             </div>
             {margContrib > 0 && (
               <p className="text-xs text-muted">
-                Margem de contribuição por unidade:{" "}
+                Fica de cada unidade vendida:{" "}
                 <span className="font-semibold text-ink">{mzn(margContrib)}</span>
               </p>
             )}
@@ -162,13 +162,13 @@ export default function PontoDeEquilibrioPage() {
 
             <div className="space-y-2.5">
               <div className="flex items-center justify-between">
-                <span className="text-xs text-muted">Custos fixos / mês</span>
+                <span className="text-xs text-muted">Despesas por mês</span>
                 <span className="text-sm font-semibold text-ink">
                   {totalFixo > 0 ? mzn(totalFixo) : "—"}
                 </span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-xs text-muted">Margem por unidade</span>
+                <span className="text-xs text-muted">Fica por unidade</span>
                 <span className="text-sm font-semibold text-ink">
                   {margContrib > 0 ? mzn(margContrib) : "—"}
                 </span>
@@ -186,7 +186,7 @@ export default function PontoDeEquilibrioPage() {
                 </div>
                 {receitaEquilibrio !== null && (
                   <div className="flex items-center justify-between">
-                    <span className="text-xs text-muted">Receita mínima</span>
+                    <span className="text-xs text-muted">Vendas mínimas</span>
                     <span className="text-sm font-semibold text-ink">
                       {mzn(receitaEquilibrio)}
                     </span>
@@ -199,9 +199,9 @@ export default function PontoDeEquilibrioPage() {
           {pontoEquilibrio !== null && (
             <div className="card bg-caramel-soft/40">
               <p className="text-xs leading-relaxed text-ink">
-                Precisas de vender pelo menos{" "}
+                Precisa de vender pelo menos{" "}
                 <span className="font-semibold text-caramel">{pontoEquilibrio} unidades</span>{" "}
-                por mês para cobrir os custos fixos. Acima disso, começas a ter lucro.
+                por mês para pagar as despesas. Acima disso, começa a ter lucro.
               </p>
             </div>
           )}
